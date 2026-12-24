@@ -364,6 +364,24 @@ html{scroll-behavior:smooth}
 
 /* ກວດບິນກ່ອນເຂົ້າຕາຕະລາງ ບໍ່ມີຮູບ (24/12) */
 .photoCheck.noPhoto .pcPhoto{display:none}.photoCheck.noPhoto .pcBody{grid-template-columns:1fr}.photoCheck.noPhoto{width:min(560px,96vw)}
+
+/* ລາຍການ select ແລະ ຂອບໂຟກັສ ເປັນສີເຫຼືອງ (24/12) */
+:root{accent-color:var(--lime)}
+select{pointer-events:none;cursor:pointer}
+select.selOpen,select:focus{outline:none;border-color:var(--lime)!important;box-shadow:0 0 0 3px #f5c51833}
+input:focus,textarea:focus{outline:none;border-color:var(--lime)!important}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
+.selPop{position:fixed;z-index:60;overflow:auto;padding:6px;border-radius:16px;background:#1c1c1c;border:1px solid #3a3a3a;box-shadow:0 14px 40px #000c;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);transform-origin:top center;animation:selIn .2s cubic-bezier(.2,1.1,.4,1)}
+.selPop.up{transform-origin:bottom center}
+.selPop.out{animation:selOut .16s ease-in forwards}
+.selPop button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 14px 0 8px;border:0;border-radius:11px;background:none;color:var(--ink);font:inherit;font-size:16px;text-align:left;white-space:nowrap}
+.selPop button:hover,.selPop button:focus-visible{background:#ffffff12;outline:none}
+.selPop button[aria-selected=true]{background:var(--lime);color:var(--onlime);font-weight:700}
+.selPop button[disabled]{opacity:.4}
+.selTick{width:16px;text-align:center;flex:none}
+@keyframes selIn{from{opacity:0;transform:scale(.94) translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes selOut{to{opacity:0;transform:scale(.96)}}
 </style>
 </head>
 <body>
@@ -3474,6 +3492,19 @@ new MutationObserver(()=>{syncManualLedger();window.calcTitle()}).observe($('man
 const navMark=()=>{const calc=$('bills').classList.contains('active')&&!$('manualArea').hidden;for(const id of ['bottomNav','sideNav']){const nav=$(id);if(!nav)continue;let pill=nav.querySelector('.navPill');if(!pill){pill=document.createElement('span');pill.className='navPill';pill.setAttribute('aria-hidden','true');nav.prepend(pill)}
  const btns=[...nav.querySelectorAll('button')],cur=calc?nav.querySelector('.navCalc'):btns.find(b=>b.classList.contains('active')&&!b.classList.contains('navCalc'));btns.forEach(b=>{b.classList.toggle('cur',b===cur);b===cur?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  if(!cur||!cur.offsetWidth){pill.style.opacity=0;continue}pill.style.opacity=1;pill.style.width=cur.offsetWidth+'px';pill.style.height=cur.offsetHeight+'px';pill.style.transform='translate('+cur.offsetLeft+'px,'+cur.offsetTop+'px)'}};
+// select lists in the app's own colors: the phone's own list is blue and cannot be coloured, so a tap opens this list instead (keyboard keeps the native one)
+(()=>{let pop=null,sel=null;
+ const close=()=>{if(!pop)return;const p=pop;pop=null;sel?.classList.remove('selOpen');p.classList.add('out');setTimeout(()=>p.remove(),160);removeEventListener('scroll',place,true);removeEventListener('resize',close)};
+ const place=()=>{if(!pop||!sel)return;const r=sel.getBoundingClientRect(),below=innerHeight-r.bottom-12,above=r.top-12,up=below<220&&above>below;pop.style.left=Math.max(8,Math.min(r.left,innerWidth-Math.max(r.width,200)-8))+'px';pop.style.minWidth=r.width+'px';pop.style.maxHeight=Math.min(360,up?above:below)+'px';if(up){pop.style.top='';pop.style.bottom=(innerHeight-r.top+6)+'px';pop.classList.add('up')}else{pop.style.bottom='';pop.style.top=(r.bottom+6)+'px';pop.classList.remove('up')}};
+ const open=s=>{close();sel=s;s.classList.add('selOpen');pop=document.createElement('div');pop.className='selPop';pop.setAttribute('role','listbox');
+  pop.innerHTML=[...s.options].map((o,i)=>'<button type="button" role="option" data-i="'+i+'" aria-selected="'+(i===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'><span class="selTick">'+(i===s.selectedIndex?'✓':'')+'</span>'+esc(o.textContent)+'</button>').join('');
+  document.body.append(pop);place();pop.querySelector('[aria-selected=true]')?.scrollIntoView({block:'nearest'});pop.querySelector('[aria-selected=true],button:not([disabled])')?.focus({preventScroll:true});addEventListener('scroll',place,true);addEventListener('resize',close)};
+ const pick=i=>{const s=sel;close();if(!s)return;s.focus({preventScroll:true});if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}};
+ // selects take no pointer (CSS), so a tap lands on what is under them: find the select at that point
+ const at=(x,y)=>[...document.querySelectorAll('select')].find(s=>{if(s.disabled||!s.offsetParent)return false;const r=s.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+ document.addEventListener('click',e=>{if(pop&&pop.contains(e.target)){const b=e.target.closest('[data-i]');if(b&&!b.disabled)pick(+b.dataset.i);return}const s=at(e.clientX,e.clientY);if(s){e.preventDefault();e.stopPropagation();s===sel&&pop?close():open(s);return}close()},true);
+ document.addEventListener('keydown',e=>{if(!pop)return;const bs=[...pop.querySelectorAll('button:not([disabled])')],k=bs.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();const s=sel;close();s?.focus()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[Math.max(0,Math.min(bs.length-1,k+(e.key==='ArrowDown'?1:-1)))]?.focus()}else if(e.key==='Tab')close()},true);
+})();
 new MutationObserver(navMark).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',navMark);requestAnimationFrame(navMark);$('customer').addEventListener('change',syncManualLedger);bills.forEach(b=>{b.rates=b.rates||{...demoRates}});
 const RATE_LABELS=[['top2','2ໂຕບົນ'],['bot2','2ໂຕລ່າງ'],['top3','3ໂຕບົນ'],['bot3','3ໂຕລ່າງ'],['tod3','3ໂຕ ໂຕດ'],['tail2','ທ້າຍ 2ໂຕ'],['runTop','ວິ່ງບົນ'],['runBot','ວິ່ງລ່າງ']];
 // only draws the reader knows (phoneLogic): a made-up name would get no prizes
