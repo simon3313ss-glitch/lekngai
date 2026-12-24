@@ -145,12 +145,12 @@ h2,.inboxHeading h2{font-size:18px}
 .form .drawSet input[type=time]{padding:8px 10px}.form .drawSet input:disabled{opacity:.35}
 
 /* ດີຊາຍແບບເຄື່ອງຄິດເລກ iPhone (24/12): ພື້ນດຳ, ປຸ່ມກົມເທົາ, ສີສົ້ມເປັນສີຫຼັກ, ຕົວເລກໃຫຍ່ບາງ */
-:root{--ink:#fff;--muted:#8e8e93;--bg:#000;--paper:#1c1c1e;--card2:#333;--green:#ff9f0a;--lime:#ff9f0a;--onlime:#fff;--line:#2c2c2e;--red:#ff453a;--amber:#ffd60a;--keylight:#a5a5a5;background:#000;font-family:-apple-system,"SF Pro Display","Helvetica Neue","Noto Sans Lao","Lao Sangam MN",sans-serif}
+:root{--ink:#fff;--muted:#aeaeb2;--bg:#000;--paper:#1c1c1e;--card2:#333;--green:#ff9f0a;--lime:#ff9f0a;--onlime:#1c1000;--line:#2c2c2e;--red:#ff453a;--amber:#ffd60a;--keylight:#a5a5a5;background:#000;font-family:-apple-system,"SF Pro Display","Helvetica Neue","Noto Sans Lao","Lao Sangam MN",sans-serif}
 body{background:#000}
 .mark{box-shadow:none;border-radius:50%}
 .hero{background:#1c1c1e;color:#fff;border-radius:26px}
 .heroLabel,.hero p,.amount small{color:#a5a5a5}
-.hero .primary{background:var(--lime);color:#fff}
+.hero .primary{background:var(--lime);color:var(--onlime)}
 .amount{font-weight:300;letter-spacing:-1px}
 .pill,.channel,.chatTotals{background:#ff9f0a1f;color:var(--lime)}
 .resultbox,.detailbox{background:#ff9f0a14;border-color:#ff9f0a33}
@@ -161,7 +161,7 @@ body{background:#000}
 .ledgerChat.selected,.ledgerAll.selected{background:#ff9f0a14}
 .primary,.secondary,.chip,.iconBtn,.dlRow button,.bottom button{border-radius:999px}
 .secondary,.chip,.iconBtn,.dlRow button:not(.primary){background:#333;border-color:#333;color:#fff}
-.dlRow button.primary,.chip.active,.iconBtn.on{background:var(--lime);border-color:var(--lime);color:#fff}
+.dlRow button.primary,.chip.active,.iconBtn.on{background:var(--lime);border-color:var(--lime);color:var(--onlime)}
 .secondary:active,.chip:active,.iconBtn:active,.dlRow button:not(.primary):active{background:#737373}
 .primary:active{background:#fcc78d}
 .card,.stat,.plan{background:#1c1c1e;border-color:#1c1c1e}
@@ -199,6 +199,10 @@ body{background:#000;min-height:100dvh}
 .cellIn{background:#fff;border-color:#9e9e9e;border-radius:2px;color:#000}
 .cellIn.edited,.ledger td.edited{background:#ffeb9c;color:#9c5700}
 .ledger .cellDelWrap .cellDel{background:#fff;border-color:#e0a8a8;border-radius:2px;color:#c00000}
+
+/* ອ່ານງ່າຍ (24/12): ໂຕໜັງສືເທິງສີສົ້ມເປັນສີເຂັ້ມ, ໂຕໜັງສືຊ່ວຍ ແລະ placeholder ແຈ້ງຂຶ້ນ */
+.form input::placeholder,.form textarea::placeholder,input::placeholder,textarea::placeholder{color:#98989d;opacity:1}
+.primary,.primary .icon{color:var(--onlime)}
 </style>
 </head>
 <body>
