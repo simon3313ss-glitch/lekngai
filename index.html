@@ -3477,7 +3477,7 @@ $('photoDemo').onclick=()=>{let c=customers[0];if(!c){c={name:'ລູກຄ້�
  showChatDemo(c.name);openPhotoCheck(id);toast('ແຖວທີ 4 ລະບົບອ່ານ 87 ເປັນ 8l · ແກ້ເປັນ 87 ແລ້ວກົດຖືກແລ້ວ')};
 $('billPhotoBtn').onclick=()=>$('billPhoto').click();
 // ໄລ່ຮູບບິນ: the photo goes to the reader (app/server/read-bill), its lines come back one row per bill line, next to that part of the photo, for the person to check
-const READER_URL='';// the deployed function's URL, e.g. https://<project>.supabase.co/functions/v1/read-bill
+const READER_URL='https://magazine-monitor-backed.ngrok-free.dev/app/read-bill';// the bot on the Mac (bot/server.js /app/read-bill, through its ngrok); app/server/read-bill is the Supabase twin for later
 const shrink=f=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok({data:c.toDataURL('image/jpeg',.85).split(',')[1],w:c.width,h:c.height})};img.onerror=no;img.src=URL.createObjectURL(f)});
 const pcBusy=(t,wait)=>{$('pcLines').innerHTML='<p class="pcBusy'+(wait?' wait':'')+'">'+esc(t)+'</p>';$('pcTotal').textContent='';$('pcSeenCount').textContent='';$('pcOk').disabled=true};
 $('billPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
@@ -3485,11 +3485,11 @@ $('billPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if
  const still=()=>pcMsg===m&&$('photoCheck').open;
  try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;
   if(!READER_URL){if(still())pcBusy('ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນອ່ານຮູບ (ເຊີບເວີ) · ເຊື່ອມແລ້ວ ລະບົບຈະອ່ານບິນໃຫ້ເອງ');return}
-  const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});
+  const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1'},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});
   const j=await r.json().catch(()=>({}));if(!still())return;
-  if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
-  m.text=j.lines.map(l=>String(l.text||'')).join('\n');m.boxes=j.lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
-  $('pcPhoto').classList.add('small');$('pcLines').innerHTML=m.text.split('\n').map((t,i)=>pcRow(t,i,m)).join('');pcRead()}
+  if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':j.error&&r.status===422?j.error:'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
+  m.text=j.lines.map(l=>String(l.text||'')).join('\n');if(j.lines.every(l=>typeof l.y0==='number'))m.boxes=j.lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
+  $('pcPhoto').classList.toggle('small',!!m.boxes);$('pcLines').innerHTML=m.text.split('\n').map((t,i)=>pcRow(t,i,m)).join('');pcRead()}
  catch(_){if(still())pcBusy('ເຊື່ອມບ່ອນອ່ານຮູບບໍ່ໄດ້ · ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່')}};
 // ອ່ານຮູບບິນ in the calculator (every plan): the checked lines go into the bill box. Demo: always the sample photo
 $('photoCalc').onclick=()=>{openPhotoCheck({id:'photoCalc',calc:true,name:'',kind:'photo',draw:draws.some(d=>d.name==='ລາວ')?'ລາວ':draws[0].name,text:PHOTO_DEMO.read,file:{name:'ບິນ.jpg',type:'image/svg+xml',url:photoDemoUrl(),w:420,h:440},boxes:PHOTO_DEMO.boxes});toast('ແຖວທີ 4 ລະບົບອ່ານ 87 ເປັນ 8l · ແກ້ເປັນ 87 ແລ້ວກົດຖືກແລ້ວ')};
