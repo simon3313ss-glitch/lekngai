@@ -483,6 +483,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledgerSummary .ledger td:nth-child(2){width:1%;white-space:nowrap}#ledgerSummary .ledger :is(td,th):nth-child(n+3):not(.xl){width:50%;min-width:104px;white-space:nowrap}
 @media(max-width:420px){#ledgerSummary .ledger td:nth-child(2){white-space:normal;min-width:80px}}
 #ledger .ledger tbody td.won{font-size:12px;padding-left:2px;padding-right:2px;text-align:center}
+/* cut from the chat page (ຜູ້ໃຊ້ 24/12): + ບິນໃໝ່, ບິນລໍໄລ່ຈາກທຸກແຊັດ, the ແຊັດທັງໝົດ heading (each bill is worked in its own chat) */
+#manualFromInbox,#pendingBills,#chat .inboxHeading{display:none!important}
+/* ສະຫຼຸບ without a ບາດ column: the row numbers stay narrow, ກີບ takes the rest (bug 24/12) */
+#ledgerSummary .ledger .xl{width:1%}#ledgerSummary .ledger :is(td,th):nth-child(3):last-child{width:100%}
 </style>
 </head>
 <body>
