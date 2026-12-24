@@ -466,6 +466,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledger thead tr:nth-child(3) th.gA{background:#ffe680!important;color:#0d0d0d!important}#ledger thead tr:nth-child(3) th.gB{background:#fff0b3!important;color:#0d0d0d!important}
 #ledger .gStart{border-left-color:#c9a000!important}#ledgerSummary th.fxTitle{background:#f5c518!important;color:#0d0d0d!important}
 #ledger tfoot tr[style] td.fx,#ledgerSummary tr[style] td.fx{background:var(--g)!important}
+/* black cell lines (ຜູ້ໃຊ້ 24/12): every cell of both tables, the A B C frame stays grey */
+:is(#ledger,#ledgerSummary) .ledger :is(th,td):not(.xl){border-color:#0d0d0d!important}
+#ledger .ledger{border-top:1px solid #0d0d0d;border-left:1px solid #0d0d0d}#ledger .gStart{border-left-color:#0d0d0d!important}
+:is(#ledger,#ledgerSummary) td.fx.fxTop{border-top:2px solid #0d0d0d!important}:is(#ledger,#ledgerSummary) td.fx.fxBot,#ledgerSummary td.fxNet{border-bottom:2px solid #0d0d0d!important}#ledgerSummary td.fxNet{border-top:2px solid #0d0d0d!important}
+#ledgerSummary tr.fxGap td:not(.xl){border-left-color:transparent!important;border-right-color:transparent!important}
 </style>
 </head>
 <body>
@@ -3334,7 +3339,7 @@ function ledgerSum(list){const add=(a,b)=>{for(const k in b)if(typeof b[k]==='nu
   sum.draws.push(summary);add(sum,x);if(x.thb)sum.thb=add(sum.thb||{},x.thb);return {draw:d,bills:bs,summary}});
  return {groups,sum}}
 // the footer and the summary as the Mac's Excel writes them (bot/excel.py, ຜູ້ໃຊ້ 24/12): the same rows, order and words, in the app's own tones (ຜູ້ໃຊ້ 24/12), on screen and in every download
-const XL={sales:'F5F5F5',won:'FFF4C2',comm:'E6E6E6',head:'4A4A4A',kip:'262626',thb:'F5C518',navy:'0D0D0D',pl:'F0F0F0',plus:'F5C518',minus:'FFD9D2',red:'B0392A',line:'4A4A4A'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
+const XL={sales:'F5F5F5',won:'FFF4C2',comm:'E6E6E6',head:'4A4A4A',kip:'262626',thb:'F5C518',navy:'0D0D0D',pl:'F0F0F0',plus:'F5C518',minus:'FFD9D2',red:'B0392A',line:'0D0D0D'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
 const winsOf=(g,thb,ks)=>(g.summary.wins||[]).filter(w=>!!w.thb===thb&&(ks?ks.includes(w.kind):!G2.includes(w.kind)&&!G3.includes(w.kind))).reduce((a,w)=>[a[0]+w.kip,a[1]+(w.prize??w.kip*w.rate)],[0,0]);
 // per row: label, colour kind, and for a group (thb: its ບາດ half) its two cells [under ຊື້, under ຖືກ]: a number, or '' for nothing; red: the ຖືກ cell is the money that won
 function footRows(groups){const sm=(g,t)=>t?g.summary.thb||{}:g.summary,known=g=>!!g.draw.result,other=groups.some(g=>known(g)&&(winsOf(g,false)[0]||winsOf(g,true)[0]));
@@ -3395,7 +3400,7 @@ function buildLedgerWorkbook(selected){
  const S=(o={})=>{const key=JSON.stringify(o);if(key in memo)return memo[key];
   const font=at(fonts,'<font>'+(o.bold?'<b/>':'')+'<sz val="'+(o.size||11)+'"/><color rgb="FF'+(o.color||'1B2433')+'"/><name val="Arial"/></font>'),
    fill=o.fill?at(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+o.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0,
-   side=(n,w)=>'<'+n+(w?' style="'+w+'"><color rgb="FF'+(w==='medium'?XL.line:'BFBFBF')+'"/></'+n+'>':'/>'),
+   side=(n,w)=>'<'+n+(w?' style="'+w+'"><color rgb="FF0D0D0D"/></'+n+'>':'/>'),
    border=o.grid===false?0:at(borders,'<border>'+side('left','thin')+side('right','thin')+side('top',o.top?'medium':'thin')+side('bottom',o.bottom?'medium':'thin')+'<diagonal/></border>'),
    fmt=o.fmt?164+at(fmts,o.fmt):0;
   return memo[key]=xfs.push('<xf numFmtId="'+fmt+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1"'+(fmt?' applyNumberFormat="1"':'')+(o.align?' applyAlignment="1"><alignment horizontal="'+o.align+'" vertical="center" wrapText="1"/></xf>':'/>'))-1};
@@ -3411,7 +3416,7 @@ function buildLedgerWorkbook(selected){
   put(2,0,'ລຳດັບ',hd);put(3,0,'',hd);merges.push([2,0,3,0]);
   groups.forEach((g,i)=>{const n=T(g)?4:2;put(2,starts[i],(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+' · '+(g.draw.result||'ລໍຜົນ'),hd,n);['ຊື້','ຖືກ',...(T(g)?['ຊື້ ບາດ','ຖືກ ບາດ']:[])].forEach((h,k)=>put(3,starts[i]+k,h,mn))});
   const max=Math.max(1,...groups.map(g=>g.bills.length));let r=4;
-  for(let i=0;i<max;i++,r++){const z=i%2?'F7F7F7':'FFFFFF';put(r,0,i+1,S({fill:z,align:'center'}));groups.forEach((g,gi)=>{const b=g.bills[i],x=starts[gi]+(b?.thb?2:0);for(let k=0;k<(T(g)?4:2);k++)put(r,starts[gi]+k,'',S({fill:z}));if(!b)return;const f=b.thb?B:K,pz=shownPrize(b,g.summary);put(r,x,b.setTotal??b.total,S({fill:b.setTotal!=null?'F4B183':z,fmt:f}));if(g.draw.result)put(r,x+1,pz||'',S(pz?{fill:'B7E1A1',color:'1E5A0E',bold:1,fmt:f}:{fill:z,fmt:f}))})}
+  for(let i=0;i<max;i++,r++){const z=i%2?'F7F7F7':'FFFFFF';put(r,0,i+1,S({fill:z,align:'center'}));groups.forEach((g,gi)=>{const b=g.bills[i],x=starts[gi]+(b?.thb?2:0);for(let k=0;k<(T(g)?4:2);k++)put(r,starts[gi]+k,'',S({fill:z}));if(!b)return;const f=b.thb?B:K,pz=shownPrize(b,g.summary);put(r,x,b.setTotal??b.total,S({fill:b.setTotal!=null?'F4B183':z,fmt:f}));if(g.draw.result)put(r,x+1,pz||'',S(pz?{fill:'FFF4C2',color:'6B5400',bold:1,fmt:f}:{fill:z,fmt:f}))})}
   footRows(groups).forEach((row,ri,all)=>{const e={top:ri===0,bottom:ri===all.length-1},fl=grayOf(ri,all.length);put(r,0,row.label,S({bold:1,fill:fl,...e}));groups.forEach((g,gi)=>[false,...(T(g)?[true]:[])].forEach((t,h)=>{const[a,b]=row.cells(g,t),f=t?B:K;put(r,starts[gi]+h*2,a,S({bold:1,fill:fl,fmt:f,...e}));put(r,starts[gi]+h*2+1,b,S({bold:1,fill:fl,fmt:f,color:row.red?XL.red:undefined,...e}))}));r++});
   // ສະຫຼຸບ: columns A (label), B ກີບ, C ບາດ, as the Mac's
   r+=2;const Sm=sumRows(groups,sum),N=Sm.net;
@@ -3421,7 +3426,7 @@ function buildLedgerWorkbook(selected){
   r++;const tone=v=>{const t=N.tone(v);return t==='plus'?{fill:XL.plus,color:'0D0D0D'}:t==='minus'?{fill:XL.minus,color:XL.red}:{fill:XL.pl}},big={bold:1,size:13,top:1,bottom:1};
   put(r,0,N.label,S({...big,...tone(N.mixed?0:N.k+N.b)}));put(r,1,N.k,S({...big,...tone(N.k),fmt:N.mixed?NK:AK,align:'right'}));put(r++,2,N.b,S({...big,...tone(N.b),fmt:N.mixed?NB:AB,align:'right'}));
   // the bills as written, so nothing on the phone is lost
-  r+=2;put(r++,0,'ບິນຕົ້ນສະບັບ',S({bold:1,size:13,color:XL.navy,grid:false}));['ລຳດັບ','ງວດ','ບິນ','ເວລາ'].forEach((h,k)=>put(r,k,h,S({bold:1,fill:XL.kip,align:'center'})));r++;
+  r+=2;put(r++,0,'ບິນຕົ້ນສະບັບ',S({bold:1,size:13,color:XL.navy,grid:false}));['ລຳດັບ','ງວດ','ບິນ','ເວລາ'].forEach((h,k)=>put(r,k,h,S({bold:1,fill:XL.kip,color:'FFFFFF',align:'center'})));r++;
   for(const g of groups)g.bills.forEach((b,i)=>{put(r,0,i+1,S({align:'center'}));put(r,1,g.draw.name+' '+(g.draw.time||''),S({}));put(r,2,b.text,S({align:'left'}));put(r++,3,b.time||'',S({align:'center'}))});
   return {rows,merges,W}};
  const ref=(r,c)=>(c<26?'':String.fromCharCode(64+Math.floor(c/26)))+String.fromCharCode(65+c%26)+(r+1);
@@ -3462,7 +3467,7 @@ function tableJpeg(){const L=$('ledger'),sx=L.scrollLeft,sy=L.scrollTop;L.scroll
 function tableJpeg0(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const t2=$('ledgerSummary').querySelector('table'),R=t.getBoundingClientRect(),R2=t2?.getBoundingClientRect(),gap=24,pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(Math.max(R.width,R2?.width||0)+pad*2)*k;c.height=(R.height+top+pad+(R2?R2.height+gap:0))*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  g.fillStyle='#0d0d0d';g.font='700 16px "Noto Sans Lao",sans-serif';g.textBaseline='middle';g.fillText(($('ledgerCustomer').value==='all'?(customers[0]?.name||''):$('ledgerCustomer').value)+' · '+dmy(demoDay),pad,top/2);
  const clear=v=>!v||v==='transparent'||/rgba\(.*,\s*0\)$/.test(v);
- for(const[tb,TR,dy]of[[t,R,top],...(t2?[[t2,R2,top+R.height+gap]]:[])])for(const cell of tb.querySelectorAll('th,td')){const r=cell.getBoundingClientRect(),x=r.left-TR.left+pad,y=r.top-TR.top+dy,cs=getComputedStyle(cell);let bg=cs.backgroundColor;if(clear(bg))bg=getComputedStyle(cell.parentElement).backgroundColor;if(clear(bg))bg='#fff';g.fillStyle=bg;g.fillRect(x,y,r.width,r.height);g.strokeStyle='#dcdcdc';g.lineWidth=1;g.strokeRect(x+.5,y+.5,r.width-1,r.height-1);
+ for(const[tb,TR,dy]of[[t,R,top],...(t2?[[t2,R2,top+R.height+gap]]:[])])for(const cell of tb.querySelectorAll('th,td')){const r=cell.getBoundingClientRect(),x=r.left-TR.left+pad,y=r.top-TR.top+dy,cs=getComputedStyle(cell);let bg=cs.backgroundColor;if(clear(bg))bg=getComputedStyle(cell.parentElement).backgroundColor;if(clear(bg))bg='#fff';g.fillStyle=bg;g.fillRect(x,y,r.width,r.height);g.strokeStyle=cell.classList.contains('xl')?'#cfcfcf':'#0d0d0d';g.lineWidth=1;g.strokeRect(x+.5,y+.5,r.width-1,r.height-1);
   const inp=cell.querySelector('input'),lines=(inp?inp.value:cell.innerText).split('\n').map(l=>l.trim()).filter(Boolean);g.fillStyle=cs.color;g.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const al=cs.textAlign==='right'||cs.textAlign==='end'?'right':cs.textAlign==='center'?'center':'left';g.textAlign=al;const lh=parseFloat(cs.fontSize)*1.35,tx=al==='right'?x+r.width-8:al==='center'?x+r.width/2:x+8;
   lines.forEach((l,i)=>g.fillText(l,tx,y+r.height/2+(i-(lines.length-1)/2)*lh))}
  g.textAlign='left';return new Promise(res=>c.toBlob(b=>res(b&&{blob:b,w:c.width,h:c.height}),'image/jpeg',.92))}
