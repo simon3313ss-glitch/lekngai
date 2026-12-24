@@ -297,6 +297,17 @@ body{background:#07161b}
 /* ລູກສອນຂອງ select (24/12): ຫ່າງຈາກຂອບ ແລະ ໜາຂຶ້ນ */
 select{-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e9f5ec' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:16px 16px!important;padding-right:44px!important}
 select::-ms-expand{display:none}
+
+/* ຕາຕະລາງ: ຕຶງແຖວຫົວ ແລະ ຖັນຊ້າຍ ຄື Freeze Panes ໃນ Excel (24/12) */
+#ledger{max-height:68dvh;overflow:auto;overscroll-behavior:contain}
+body.tableFull #ledger{max-height:calc(100dvh - 150px)}
+#ledger .ledger{border-collapse:separate;border-spacing:0}
+#ledger .ledger th,#ledger .ledger td{border-width:0 1px 1px 0}
+#ledger .fzTop,#ledger .fzLeft{position:sticky;z-index:2}
+#ledger .fzTop.fzLeft{z-index:4}
+#ledger .fzLeft{box-shadow:1px 0 0 #c9d6d2}
+#ledger .fzTop{box-shadow:0 1px 0 #c9d6d2}
+#ledger tbody td.fzLeft:not(.xl):not(.cOrd){background:#fff}
 </style>
 </head>
 <body>
@@ -3180,7 +3191,7 @@ function renderLedger(){
  let html='<table class="ledger"><thead><tr><th rowspan="2">ລຳດັບ</th>'+groups.map(g=>'<th colspan="'+(T(g)?4:2)+'">'+flagIcon(g.draw.flag)+' '+esc(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+'<br>'+esc(g.draw.result||'ລໍຜົນ')+'</th>').join('')+'</tr><tr>'+groups.map(g=>'<th class="minor">ຊື້</th><th class="minor">ຖືກ</th>'+(T(g)?'<th class="minor">ຊື້ ບາດ</th><th class="minor">ຖືກ ບາດ</th>':'')).join('')+'</tr></thead><tbody>';
  for(let i=0;i<max;i++){html+='<tr><td>'+(i+1)+'</td>'+groups.map(g=>{const b=g.bills[i];const blank='<td></td><td></td>',t=T(g);if(!b)return blank+(t?blank:'');const f=b.thb?fmtB:fmt,tot=b.setTotal??b.total,pz=shownPrize(b,g.summary),inp=(k,v,on)=>'<input class="cellIn'+(on?' edited':'')+'" inputmode="decimal" data-cell="'+k+'" data-bill="'+b.no+'" value="'+(b.thb?v:v/1000)+'" aria-label="'+(k==='setTotal'?'ຊື້':'ຖືກ')+' ບິນ '+(i+1)+'">',pair=cellEdit?'<td><div class="cellDelWrap">'+inp('setTotal',tot,b.setTotal!=null)+'<button class="cellDel" type="button" data-cell-del="'+b.no+'" aria-label="ລົບບິນ '+(i+1)+'" title="ລົບບິນ">'+icon('trash')+'</button></div></td><td>'+(g.draw.result?inp('setPrize',pz,b.setPrize!=null):'')+'</td>':'<td class="'+(b.setTotal!=null?'edited':'')+'"><button data-origin="'+b.no+'" title="'+esc(b.name)+'">'+f(tot)+'</button></td><td class="'+(pz?'won ':'')+(b.setPrize!=null?'edited':'')+'">'+(g.draw.result?(pz?f(pz):'—'):'')+'</td>';return b.thb?blank+pair:pair+(t?blank:'')}).join('')+'</tr>'}
  html+='</tbody><tfoot><tr><td>ລວມຊື້</td>'+groups.map(g=>foot(g,fmt(g.summary.sales),fmtB(g.summary.thb?.sales))).join('')+'</tr><tr><td>ຍອດຖືກ</td>'+groups.map(g=>g.draw.result?foot(g,fmt(g.summary.prize),fmtB(g.summary.thb?.prize)):foot(g,'ລໍຜົນ','ລໍຜົນ')).join('')+'</tr><tr><td>ຄອມ '+comm+'%</td>'+groups.map(g=>g.draw.result?foot(g,fmt(g.summary.commission),fmtB(g.summary.thb?.commission)):foot(g,'ລໍຜົນ','ລໍຜົນ')).join('')+'</tr></tfoot></table>';
- $('ledger').innerHTML=html;xlFrame($('ledger'));
+ $('ledger').innerHTML=html;xlFrame($('ledger'));xlFreeze($('ledger').querySelector('table'));fzObs.observe($('ledger'));
  const settled=groups.filter(g=>g.draw.result).reduce((n,g)=>n+g.summary.sales,0);
  const settledT=groups.filter(g=>g.draw.result).reduce((n,g)=>n+(g.summary.thb?.sales||0),0);
  $('ledgerSummary').innerHTML='<table class="ledger" style="min-width:0"><thead><tr><th>ລາຍການ</th><th>ກີບ</th><th>ບາດ</th></tr></thead><tbody>'+[['ລວມຊື້',sum.sales,sum.thb?.sales],['ຊື້ທີ່ອອກຜົນແລ້ວ',settled,settledT],['ຄອມ '+comm+'%',sum.commission,sum.thb?.commission],['ຍອດຖືກ',sum.prize,sum.thb?.prize],['ລວມງວດອອກຜົນ',sum.profit,sum.thb?.profit]].map(([l,k,t])=>'<tr><td>'+l+'</td><td>'+fmtB(k)+'</td><td>'+fmtB(t)+'</td></tr>').join('')+'</tbody></table>';xlFrame($('ledgerSummary'));
@@ -3227,12 +3238,20 @@ function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 function xlCols(t){const taken=[];[...t.rows].forEach((r,ri)=>{let c=0;[...r.cells].forEach(cell=>{while(taken[ri]?.[c])c++;cell.dataset.col=c;for(let y=0;y<cell.rowSpan;y++)for(let x=0;x<cell.colSpan;x++)(taken[ri+y]=taken[ri+y]||[])[c+x]=1;c+=cell.colSpan})});
  if(t.closest('#ledger')){const head=t.tHead?.rows[0];if(!head)return;const starts=[...head.cells].slice(2).map(c=>+c.dataset.col);
   for(const cell of t.querySelectorAll('[data-col]')){const c=+cell.dataset.col;if(c===1){cell.classList.add('cOrd');continue}let g=-1;starts.forEach((s0,i)=>{if(c>=s0)g=i});if(g<0)continue;cell.classList.add(g%2?'gB':'gA');if(starts.includes(c))cell.classList.add('gStart')}}}
+// freeze panes like Excel: the A B C row and the header rows stay on top, the row numbers and ລຳດັບ stay on the left
+function xlFreeze(t){if(!t||!t.offsetWidth)return;let top=0;for(const r of t.tHead?.rows||[]){for(const c of r.cells){c.style.top=top+'px';c.classList.add('fzTop')}top+=r.offsetHeight}
+ const first=[...t.rows].find(r=>r.parentElement.tagName!=='THEAD'),w0=first?.cells[0]?.offsetWidth||0;
+ for(const c of t.querySelectorAll('[data-col="0"],[data-col="1"]')){c.style.left=(c.dataset.col==='0'?0:w0)+'px';c.classList.add('fzLeft')}
+ t.rows[0]&&[...t.rows[0].cells].slice(0,2).forEach((c,i)=>{c.style.left=(i?w0:0)+'px';c.classList.add('fzLeft')})}
+const fzObs=new ResizeObserver(es=>es.forEach(e=>xlFreeze(e.target.querySelector('table'))));
 // Excel's frame: a grey A B C row on top and a row number before every row
 function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows=[...t.rows],cols=Math.max(...rows.filter(r=>r.parentElement.tagName!=='THEAD').map(r=>[...r.cells].reduce((n,c)=>n+c.colSpan,0)),1);
  rows.forEach((r,i)=>{const c=document.createElement(r.parentElement.tagName==='THEAD'?'th':'td');c.className='xl';c.textContent=i+1;r.prepend(c)});
  xlCols(t);
  const h=t.tHead||t.createTHead(),top=h.insertRow(0);top.innerHTML='<th class="xl"></th>'+Array.from({length:cols},(_,i)=>'<th class="xl">'+(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i))+'</th>').join('')}
-function tableJpeg(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const R=t.getBoundingClientRect(),pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(R.width+pad*2)*k;c.height=(R.height+top+pad)*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+// the picture is taken with the table scrolled to its start (frozen cells would be drawn out of place)
+function tableJpeg(){const L=$('ledger'),sx=L.scrollLeft,sy=L.scrollTop;L.scrollLeft=0;L.scrollTop=0;const p=tableJpeg0();L.scrollLeft=sx;L.scrollTop=sy;return p}
+function tableJpeg0(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const R=t.getBoundingClientRect(),pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(R.width+pad*2)*k;c.height=(R.height+top+pad)*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  g.fillStyle='#1d2b22';g.font='700 16px "Noto Sans Lao",sans-serif';g.textBaseline='middle';g.fillText((customers[0]?.name||'')+' · '+demoDay,pad,top/2);
  const clear=v=>!v||v==='transparent'||/rgba\(.*,\s*0\)$/.test(v);
  for(const cell of t.querySelectorAll('th,td')){const r=cell.getBoundingClientRect(),x=r.left-R.left+pad,y=r.top-R.top+top,cs=getComputedStyle(cell);let bg=cs.backgroundColor;if(clear(bg))bg=getComputedStyle(cell.parentElement).backgroundColor;if(clear(bg))bg='#fff';g.fillStyle=bg;g.fillRect(x,y,r.width,r.height);g.strokeStyle='#d8e0e0';g.lineWidth=1;g.strokeRect(x+.5,y+.5,r.width-1,r.height-1);
