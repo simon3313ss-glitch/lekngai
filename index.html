@@ -454,7 +454,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 :is(#ledger,#ledgerSummary) td.fx{color:#0d0d0d!important;font-weight:400}:is(#ledger,#ledgerSummary) td.fx.fxB,:is(#ledger,#ledgerSummary) td.fx:first-of-type,#ledger td.fx.cOrd{font-weight:700}
 #ledger tfoot td.fx,#ledgerSummary td.fx{text-align:right}#ledger tfoot td.fx.cOrd,#ledgerSummary td.fx:nth-child(2){text-align:left!important}
 :is(#ledger,#ledgerSummary) td.fx.fx-sales{background:#f5f5f5!important}:is(#ledger,#ledgerSummary) td.fx.fx-won{background:#fff4c2!important}:is(#ledger,#ledgerSummary) td.fx.fx-comm{background:#e6e6e6!important}:is(#ledger,#ledgerSummary) td.fx.fx-pl{background:#f0f0f0!important}
-:is(#ledger,#ledgerSummary) td.fx.fx-plus{background:#f5c518!important;color:#0d0d0d!important}:is(#ledger,#ledgerSummary) td.fx.fx-minus{background:#ffd9d2!important;color:#b0392a!important}
+:is(#ledger,#ledgerSummary) td.fx.fx-plus{background:#f5c518!important;color:#0d0d0d!important}:is(#ledger,#ledgerSummary) td.fx.fx-minus{background:#f5c518!important;color:#0d0d0d!important}
 :is(#ledger,#ledgerSummary) td.fx.fxRed{color:#b0392a!important}:is(#ledger,#ledgerSummary) td.fx.fxTop{border-top:2px solid #4a4a4a!important}:is(#ledger,#ledgerSummary) td.fx.fxBot{border-bottom:2px solid #4a4a4a!important}
 #ledgerSummary th.fxTitle{background:#0d0d0d!important;color:#fff!important;font-size:14px;text-align:center}#ledgerSummary th.fxHead{background:#4a4a4a!important;color:#f5f5f5!important}
 #ledgerSummary th.fxKip{background:#4a4a4a!important;color:#f5f5f5!important}#ledgerSummary th.fxThb{background:#262626!important;color:#f5f5f5!important}
@@ -3447,7 +3447,7 @@ function buildLedgerWorkbook(selected){
   put(r++,0,Sm.title,S({bold:1,size:13,fill:'F5C518',color:'0D0D0D',align:'center',top:1}),TB?3:2);
   put(r,0,'ລາຍການ',S({bold:1,fill:XL.head,color:'FFFFFF',align:'center',bottom:1}));put(r,1,'ກີບ',S({bold:1,fill:XL.kip,color:'FFFFFF',align:'center',bottom:1}));if(TB)put(r,2,'ບາດ',S({bold:1,fill:XL.thb,color:'FFFFFF',align:'center',bottom:1}));r++;
   Sm.rows.forEach(([l,k,kv,bv,o],ri,all)=>{const e={bold:o.bold,bottom:o.last},fl=grayOf(ri,all.length);put(r,0,l,S({fill:fl,...e}));put(r,1,kv,S({fill:fl,fmt:SK,align:'right',color:o.red?XL.red:undefined,...e}));if(TB)put(r,2,bv,S({fill:fl,fmt:SB,align:'right',color:o.red?XL.red:undefined,...e}));r++})
-  r++;const tone=v=>{const t=N.tone(v);return t==='plus'?{fill:XL.plus,color:'0D0D0D'}:t==='minus'?{fill:XL.minus,color:XL.red}:{fill:XL.pl}},big={bold:1,size:13,top:1,bottom:1};
+  r++;const tone=v=>{const t=N.tone(v);return t==='plus'?{fill:XL.plus,color:'0D0D0D'}:t==='minus'?{fill:XL.plus,color:'0D0D0D'}:{fill:XL.pl}},big={bold:1,size:13,top:1,bottom:1};
   put(r,0,N.label,S({...big,...tone(N.mixed?0:N.k+N.b)}));put(r,1,N.k,S({...big,...tone(N.k),fmt:N.mixed?NK:AK,align:'right'}));if(TB)put(r,2,N.b,S({...big,...tone(N.b),fmt:N.mixed?NB:AB,align:'right'}));r++;
   // the bills as written, so nothing on the phone is lost
   r+=2;put(r++,0,'ບິນຕົ້ນສະບັບ',S({bold:1,size:13,color:XL.navy,grid:false}));['ບິນທີ','ງວດ','ບິນ','ເວລາ'].forEach((h,k)=>put(r,k,h,S({bold:1,fill:XL.kip,color:'FFFFFF',align:'center'})));r++;
