@@ -457,7 +457,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 :is(#ledger,#ledgerSummary) td.fx.fx-plus{background:#f5c518!important;color:#0d0d0d!important}:is(#ledger,#ledgerSummary) td.fx.fx-minus{background:#ffd9d2!important;color:#b0392a!important}
 :is(#ledger,#ledgerSummary) td.fx.fxRed{color:#b0392a!important}:is(#ledger,#ledgerSummary) td.fx.fxTop{border-top:2px solid #4a4a4a!important}:is(#ledger,#ledgerSummary) td.fx.fxBot{border-bottom:2px solid #4a4a4a!important}
 #ledgerSummary th.fxTitle{background:#0d0d0d!important;color:#fff!important;font-size:14px;text-align:center}#ledgerSummary th.fxHead{background:#4a4a4a!important}
-#ledgerSummary th.fxKip{background:#262626!important;color:#f5f5f5!important}#ledgerSummary th.fxThb{background:#f5c518!important;color:#0d0d0d!important}
+#ledgerSummary th.fxKip{background:#4a4a4a!important;color:#f5f5f5!important}#ledgerSummary th.fxThb{background:#262626!important;color:#f5f5f5!important}
 #ledgerSummary td.fx{border-left:1px solid #e2e2e2!important}#ledgerSummary td.fxNet{font-weight:700!important;font-size:14px;border-top:2px solid #4a4a4a!important;border-bottom:2px solid #4a4a4a!important}
 #ledgerSummary tr.fxGap td:not(.xl){background:#fff!important;border-left:0;border-right:0;height:14px;padding:0}
 /* table heads yellow (ຜູ້ໃຊ້ 24/12): ລຳດັບ, each draw, ຊື້ / ຖືກ, the ສະຫຼຸບ title; draws alternate two yellows */
@@ -3349,7 +3349,7 @@ function ledgerSum(list){const add=(a,b)=>{for(const k in b)if(typeof b[k]==='nu
   sum.draws.push(summary);add(sum,x);if(x.thb)sum.thb=add(sum.thb||{},x.thb);return {draw:d,bills:bs,summary}});
  return {groups,sum}}
 // the footer and the summary as the Mac's Excel writes them (bot/excel.py, ຜູ້ໃຊ້ 24/12): the same rows, order and words, in the app's own tones (ຜູ້ໃຊ້ 24/12), on screen and in every download
-const XL={sales:'F5F5F5',won:'FFF4C2',comm:'E6E6E6',head:'4A4A4A',kip:'262626',thb:'F5C518',navy:'0D0D0D',pl:'F0F0F0',plus:'F5C518',minus:'FFD9D2',red:'B0392A',line:'0D0D0D'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
+const XL={sales:'F5F5F5',won:'FFF4C2',comm:'E6E6E6',head:'4A4A4A',kip:'4A4A4A',thb:'262626',navy:'0D0D0D',pl:'F0F0F0',plus:'F5C518',minus:'FFD9D2',red:'B0392A',line:'0D0D0D'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
 const winsOf=(g,thb,ks)=>(g.summary.wins||[]).filter(w=>!!w.thb===thb&&(ks?ks.includes(w.kind):!G2.includes(w.kind)&&!G3.includes(w.kind))).reduce((a,w)=>[a[0]+w.kip,a[1]+(w.prize??w.kip*w.rate)],[0,0]);
 // per row: label, colour kind, and for a group (thb: its ບາດ half) its two cells [under ຊື້, under ຖືກ]: a number, or '' for nothing; red: the ຖືກ cell is the money that won
 function footRows(groups){const sm=(g,t)=>t?g.summary.thb||{}:g.summary,known=g=>!!g.draw.result,other=groups.some(g=>known(g)&&(winsOf(g,false)[0]||winsOf(g,true)[0]));
@@ -3431,7 +3431,7 @@ function buildLedgerWorkbook(selected){
   // ສະຫຼຸບ: columns A (label), B ກີບ, C ບາດ, as the Mac's
   r+=2;const Sm=sumRows(groups,sum),N=Sm.net;
   put(r++,0,Sm.title,S({bold:1,size:13,fill:'F5C518',color:'0D0D0D',align:'center',top:1}),3);
-  put(r,0,'',S({fill:XL.head,bottom:1}));put(r,1,'ກີບ',S({bold:1,fill:XL.kip,color:'FFFFFF',align:'center',bottom:1}));put(r++,2,'ບາດ',S({bold:1,fill:XL.thb,align:'center',bottom:1}));
+  put(r,0,'',S({fill:XL.head,bottom:1}));put(r,1,'ກີບ',S({bold:1,fill:XL.kip,color:'FFFFFF',align:'center',bottom:1}));put(r++,2,'ບາດ',S({bold:1,fill:XL.thb,color:'FFFFFF',align:'center',bottom:1}));
   Sm.rows.forEach(([l,k,kv,bv,o],ri,all)=>{const e={bold:o.bold,bottom:o.last},fl=grayOf(ri,all.length);put(r,0,l,S({fill:fl,...e}));put(r,1,kv,S({fill:fl,fmt:SK,align:'right',color:o.red?XL.red:undefined,...e}));put(r++,2,bv,S({fill:fl,fmt:SB,align:'right',color:o.red?XL.red:undefined,...e}))})
   r++;const tone=v=>{const t=N.tone(v);return t==='plus'?{fill:XL.plus,color:'0D0D0D'}:t==='minus'?{fill:XL.minus,color:XL.red}:{fill:XL.pl}},big={bold:1,size:13,top:1,bottom:1};
   put(r,0,N.label,S({...big,...tone(N.mixed?0:N.k+N.b)}));put(r,1,N.k,S({...big,...tone(N.k),fmt:N.mixed?NK:AK,align:'right'}));put(r++,2,N.b,S({...big,...tone(N.b),fmt:N.mixed?NB:AB,align:'right'}));
