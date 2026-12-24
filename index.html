@@ -248,7 +248,7 @@ body{background:#0d0d0d}
 .ledger .xl{background:#f0f0f0!important;color:#555555!important;border-color:#d6d6d6}
 .ledger thead th{background:#4a4a4a;color:#fff}
 .ledger thead .minor{background:#e0e0e0;color:#0d0d0d}
-.ledger td.won{background:#fff4c2;color:#6b5400;font-weight:700}
+.ledger td.won{background:#198a42;color:#fff;font-weight:700}
 .cellIn.edited,.ledger td.edited{background:#fff;color:#262626;box-shadow:inset 0 0 0 2px #4a4a4a}
 .ledger .cellDelWrap .cellDel{border-color:#e07a6b;color:#b0392a}
 #ledger thead th.cOrd{background:#262626;color:#f5f5f5}
@@ -3360,7 +3360,7 @@ function ledgerSum(list){const add=(a,b)=>{for(const k in b)if(typeof b[k]==='nu
   sum.draws.push(summary);add(sum,x);if(x.thb)sum.thb=add(sum.thb||{},x.thb);return {draw:d,bills:bs,summary}});
  return {groups,sum}}
 // the footer and the summary as the Mac's Excel writes them (bot/excel.py, ຜູ້ໃຊ້ 24/12): the same rows, order and words, in the app's own tones (ຜູ້ໃຊ້ 24/12), on screen and in every download
-const XL={sales:'F5F5F5',won:'FFF4C2',comm:'E6E6E6',head:'4A4A4A',kip:'4A4A4A',thb:'262626',navy:'0D0D0D',pl:'F0F0F0',plus:'F5C518',minus:'FFD9D2',red:'B0392A',line:'0D0D0D'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
+const XL={sales:'F5F5F5',won:'198A42',comm:'E6E6E6',head:'4A4A4A',kip:'4A4A4A',thb:'262626',navy:'0D0D0D',pl:'F0F0F0',plus:'F5C518',minus:'FFD9D2',red:'B0392A',line:'0D0D0D'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
 const winsOf=(g,thb,ks)=>(g.summary.wins||[]).filter(w=>!!w.thb===thb&&(ks?ks.includes(w.kind):!G2.includes(w.kind)&&!G3.includes(w.kind))).reduce((a,w)=>[a[0]+w.kip,a[1]+(w.prize??w.kip*w.rate)],[0,0]);
 // per row: label, colour kind, and for a group (thb: its ບາດ half) its two cells [under ຊື້, under ຖືກ]: a number, or '' for nothing; red: the ຖືກ cell is the money that won
 function footRows(groups){const sm=(g,t)=>t?g.summary.thb||{}:g.summary,known=g=>!!g.draw.result,other=groups.some(g=>known(g)&&(winsOf(g,false)[0]||winsOf(g,true)[0]));
@@ -3440,7 +3440,7 @@ function buildLedgerWorkbook(selected){
   put(2,0,'ບິນທີ',hd);put(3,0,'',hd);merges.push([2,0,3,0]);
   groups.forEach((g,i)=>{const n=T(g)?4:2;put(2,starts[i],(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+' · '+(g.draw.result||'ລໍຜົນ'),hd,n);['ກີບ','ຖືກ',...(T(g)?['ບາດ','ຖືກ']:[])].forEach((h,k)=>put(3,starts[i]+k,h,mn))});
   const max=Math.max(1,...groups.map(g=>g.bills.length));let r=4;
-  for(let i=0;i<max;i++,r++){const z=i%2?'F7F7F7':'FFFFFF';put(r,0,i+1,S({fill:z,align:'center'}));groups.forEach((g,gi)=>{const b=g.bills[i],x=starts[gi]+(b?.thb?2:0);for(let k=0;k<(T(g)?4:2);k++)put(r,starts[gi]+k,'',S({fill:z}));if(!b)return;const f=b.thb?B:K,pz=shownPrize(b,g.summary);put(r,x,b.setTotal??b.total,S({fill:b.setTotal!=null?'F4B183':z,fmt:f}));if(g.draw.result){const wk=pz&&b.setPrize==null&&wonKinds(b,g);put(r,x+1,wk||pz||'',S(pz?{fill:'FFF4C2',color:'6B5400',bold:1,fmt:f,align:wk?'center':undefined}:{fill:z,fmt:f}))}})}
+  for(let i=0;i<max;i++,r++){const z=i%2?'F7F7F7':'FFFFFF';put(r,0,i+1,S({fill:z,align:'center'}));groups.forEach((g,gi)=>{const b=g.bills[i],x=starts[gi]+(b?.thb?2:0);for(let k=0;k<(T(g)?4:2);k++)put(r,starts[gi]+k,'',S({fill:z}));if(!b)return;const f=b.thb?B:K,pz=shownPrize(b,g.summary);put(r,x,b.setTotal??b.total,S({fill:b.setTotal!=null?'F4B183':z,fmt:f}));if(g.draw.result){const wk=pz&&b.setPrize==null&&wonKinds(b,g);put(r,x+1,wk||pz||'',S(pz?{fill:'198A42',color:'FFFFFF',bold:1,fmt:f,align:wk?'center':undefined}:{fill:z,fmt:f}))}})}
   footRows(groups).forEach((row,ri,all)=>{const e={top:ri===0,bottom:ri===all.length-1},fl=grayOf(ri,all.length);put(r,0,row.label,S({bold:1,fill:fl,...e}));groups.forEach((g,gi)=>[false,...(T(g)?[true]:[])].forEach((t,h)=>{const[a,b]=row.cells(g,t),f=t?B:K;put(r,starts[gi]+h*2,a,S({bold:1,fill:fl,fmt:f,...e}));put(r,starts[gi]+h*2+1,b,S({bold:1,fill:fl,fmt:f,color:row.red?XL.red:undefined,...e}))}));r++});
   // ສະຫຼຸບ: columns A (label), B ກີບ, C ບາດ, as the Mac's
   r+=2;const Sm=sumRows(groups,sum),N=Sm.net,TB=hasThb(groups);
