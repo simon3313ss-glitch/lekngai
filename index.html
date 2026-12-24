@@ -471,6 +471,14 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledger .ledger{border-top:1px solid #0d0d0d;border-left:1px solid #0d0d0d}#ledger .gStart{border-left-color:#0d0d0d!important}
 :is(#ledger,#ledgerSummary) td.fx.fxTop{border-top:2px solid #0d0d0d!important}:is(#ledger,#ledgerSummary) td.fx.fxBot,#ledgerSummary td.fxNet{border-bottom:2px solid #0d0d0d!important}#ledgerSummary td.fxNet{border-top:2px solid #0d0d0d!important}
 #ledgerSummary tr.fxGap td:not(.xl){border-left-color:transparent!important;border-right-color:transparent!important}
+/* even cells, no taller or wider than they need (ຜູ້ໃຊ້ 24/12): every ຊື້ / ຖືກ column one width, bill rows as low as the footer's; ສະຫຼຸບ: label, ກີບ, ບາດ one width each */
+#ledger .ledger{width:max-content;min-width:0}
+#ledger .ledger tbody td:not(.xl):not(.cOrd),#ledger .ledger tfoot td:not(.xl):not(.cOrd),#ledger .ledger th.minor{width:64px;min-width:64px;max-width:64px}
+#ledger .ledger tbody td,#ledger .ledger tfoot td{height:34px;padding-top:4px;padding-bottom:4px}
+#ledger .ledger tbody td button{min-height:0!important;height:auto;padding:0}
+#ledgerSummary .ledger{table-layout:fixed;width:100%}
+#ledgerSummary .ledger thead tr:first-child th.xl{width:8%}#ledgerSummary .ledger thead tr:first-child th:nth-child(2){width:30%}#ledgerSummary .ledger thead tr:first-child th:nth-child(n+3){width:31%}
+#ledgerSummary .ledger td{height:34px;padding:4px 6px;white-space:normal;font-size:13px;line-height:1.35}
 </style>
 </head>
 <body>
