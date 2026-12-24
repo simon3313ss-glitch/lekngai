@@ -3008,10 +3008,11 @@ function renderLedger(){
  const picks=bills.filter(b=>$('ledgerCustomer').value==='all'||b.name===$('ledgerCustomer').value).slice().reverse();
  const {groups,sum}=ledgerSum(picks);
  const max=Math.max(1,...groups.map(g=>g.bills.length));
- const fmt=n=>Number(n||0).toLocaleString('en-US');
- const cash=(k,t)=>fmt(k)+' ກີບ'+(t?'<br>'+fmt(t)+' ບາດ':'');
+ // short numbers in the table (10,000 → 10K, 1,250,000 → 1.25M); the summary below and Excel keep the full amounts
+ const fmt=n=>{n=Number(n||0);const a=Math.abs(n),[d,u]=a>=1e6?[1e6,'M']:a>=1e3?[1e3,'K']:[1,''];return (n/d).toLocaleString('en-US',{maximumFractionDigits:3})+u};
+ const cash=(k,t)=>fmt(k)+(t?'<br>'+fmt(t)+' ບາດ':'');
  let html='<table class="ledger"><thead><tr><th rowspan="2">ລຳດັບ</th>'+groups.map(g=>'<th colspan="2">'+flagIcon(g.draw.flag)+' '+esc(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+'<br>'+esc(g.draw.result||'ລໍຜົນ')+'</th>').join('')+'</tr><tr>'+groups.map(()=>'<th class="minor">ຊື້</th><th class="minor">ຖືກ</th>').join('')+'</tr></thead><tbody>';
- for(let i=0;i<max;i++){html+='<tr><td>'+(i+1)+'</td>'+groups.map(g=>{const b=g.bills[i];if(!b)return '<td></td><td></td>';const wins=g.summary.wins.filter(w=>w.bill===b.no);return '<td><button data-origin="'+b.no+'">'+fmt(b.total)+'<small class="note">'+(b.thb?'ບາດ':'ກີບ')+' · '+esc(b.name)+'</small></button></td><td class="'+(wins.length?'won':'')+'">'+(g.draw.result?(wins.length?fmt(wins.reduce((n,w)=>n+w.prize,0)):'—'):'')+'</td>'}).join('')+'</tr>'}
+ for(let i=0;i<max;i++){html+='<tr><td>'+(i+1)+'</td>'+groups.map(g=>{const b=g.bills[i];if(!b)return '<td></td><td></td>';const wins=g.summary.wins.filter(w=>w.bill===b.no);return '<td><button data-origin="'+b.no+'">'+fmt(b.total)+(b.thb||selected==='all'?'<small class="note">'+[b.thb?'ບາດ':'',selected==='all'?esc(b.name):''].filter(Boolean).join(' · ')+'</small>':'')+'</button></td><td class="'+(wins.length?'won':'')+'">'+(g.draw.result?(wins.length?fmt(wins.reduce((n,w)=>n+w.prize,0)):'—'):'')+'</td>'}).join('')+'</tr>'}
  html+='</tbody><tfoot><tr><td>ລວມຊື້</td>'+groups.map(g=>'<td colspan="2">'+cash(g.summary.sales,g.summary.thb?.sales)+'</td>').join('')+'</tr><tr><td>ຍອດຖືກ</td>'+groups.map(g=>'<td colspan="2">'+(g.draw.result?cash(g.summary.prize,g.summary.thb?.prize):'ລໍຜົນ')+'</td>').join('')+'</tr><tr><td>8%</td>'+groups.map(g=>'<td colspan="2">'+(g.draw.result?cash(g.summary.commission,g.summary.thb?.commission):'ລໍຜົນ')+'</td>').join('')+'</tr></tfoot></table>';
  $('ledger').innerHTML=html;
  const settled=groups.filter(g=>g.draw.result).reduce((n,g)=>n+g.summary.sales,0);
