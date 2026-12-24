@@ -425,7 +425,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .custRates label{font-size:12px;color:#bbb;display:grid;gap:4px}.custRates input{width:100%;min-width:0}
 .custSells{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.custSells label{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:14px;line-height:1.3}.custSells input{width:20px!important;height:20px;flex:none;margin:0}
 #cdPhoneRow[hidden]{display:none}#custDlgRen>*+*{margin-top:8px}
-.chatInfo{display:grid;gap:3px;margin-top:8px;font-size:13px}.chatInfo div{display:flex;gap:8px}.chatInfo span{color:#999;flex:none;min-width:72px}.chatInfo b{font-weight:600;color:#e8e8e8;overflow-wrap:anywhere}
+.chatInfo{display:grid;gap:3px;margin-top:8px;font-size:13px}.chatInfo div{display:flex;gap:8px}.chatInfo>div>span{color:#999;flex:none;min-width:72px}.chatInfo b{font-weight:600;color:#e8e8e8;overflow-wrap:anywhere}
+.sellFlags,.chatInfo b:has(.flagIcon){display:inline-flex;gap:5px;align-items:center;vertical-align:middle}.sellFlags .flagIcon{width:22px;height:15px}
 </style>
 </head>
 <body>
@@ -3413,10 +3414,14 @@ function readFields(p){const cm=$(p+'Comm').value.trim().replace(',','.'),rates=
  if(!sells.length)return {error:'ເລືອກຫວຍທີ່ຂາຍຢ່າງໜ້ອຍ 1'};
  return {v:{comm:cm===''?comm:+cm,rates,sells}}}
 function chatInfoShow(name){const c=customers.find(c=>c.name===name);if(!c)return;const r={...demoRates,...(c.rates||{})};
- const rows=[[c.group?'ກຸ່ມ':'ເບີໂທ',c.group?'':(c.phone||'—')],['ຄ່າຄອມ',(c.comm??comm)+'%'],['ອັດຕາຈ່າຍ',CUST_RATES.filter(k=>r[k]).map(k=>CUST_LABEL(k)+' '+r[k]).join(' · ')||'—'],['ຫວຍທີ່ຂາຍ',(c.sells||sellNames()).join(', ')]].filter(x=>x[1]);
- $('chatInfo').innerHTML=rows.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>').join('')}
+ const rows=[[c.group?'ກຸ່ມ':'ເບີໂທ',c.group?'':(c.phone||'—')],['ຄ່າຄອມ',(c.comm??comm)+'%'],['ອັດຕາຈ່າຍ',rateText(c)],['ຫວຍທີ່ຂາຍ',{html:sellFlags(c)}]].filter(x=>x[1]);
+ $('chatInfo').innerHTML=rows.map(x=>'<div><span>'+esc(x[0])+'</span><b>'+(x[1].html??esc(x[1]))+'</b></div>').join('')}
 const custRates=name=>({...demoRates,...(customers.find(c=>c.name===name)?.rates||{})});
-const custInfo=c=>[c.phone,c.comm!=null&&'ຄອມ '+c.comm+'%',c.rates&&['top2','top3'].filter(k=>c.rates[k]).map(k=>CUST_LABEL(k)+' '+c.rates[k]).join(' · '),c.sells?.length&&c.sells.join(', ')].filter(Boolean).join(' · ');
+// rates as sellers say them: "91/650" = 2ໂຕ / 3ໂຕ, ບົນ and ລ່າງ alike; a ລ່າງ that differs is shown after it
+const rateText=c=>{const r={...demoRates,...(c.rates||{})},t=r.top2+'/'+r.top3,b=r.bot2+'/'+r.bot3;return t+(b!==t?' · ລ່າງ '+b:'')+(r.tod3?' · ໂຕດ '+r.tod3:'')+(r.tail2&&r.tail2!==r.top2?' · ທ້າຍ '+r.tail2:'')};
+// the lotteries sold as country flags, each country once
+const sellFlags=c=>[...new Set((c.sells||sellNames()).map(n=>draws.find(d=>d.name===n)?.flag||'la'))].map(f=>flagIcon(f)).join('');
+const custInfo=c=>[c.phone&&esc(c.phone),'ຄອມ '+esc(c.comm??comm)+'%',esc(rateText(c))].filter(Boolean).join(' · ')+' <span class="sellFlags">'+sellFlags(c)+'</span>';
 let custDo=null;
 function custAsk(name,ren){const own=bills.filter(b=>b.name===name).length;$('custDlgTitle').textContent=ren?'ແກ້ລາຍລະອຽດລູກຄ້າ':'ລົບລູກຄ້າ';if(ren){const c=customers.find(c=>c.name===name)||{};$('cdMore').innerHTML=custFields('cd',c);$('cdPhoneRow').hidden=!!c.group;$('cdPhone').value=c.phone||''}$('custDlgRen').hidden=!ren;$('custDlgText').textContent=ren?'':'ລົບ '+name+(own?' ແລະ ບິນ '+own+' ໃບ ອອກຈາກຕາຕະລາງ':'')+'? ລົບແລ້ວເອົາຄືນບໍ່ໄດ້';$('custDlgOk').textContent=ren?'ບັນທຶກ':'ລົບ';$('custDlgOk').classList.toggle('danger',!ren);$('custDlgError').textContent='';$('custDlgName').value=name;
  custDo=ren?()=>{const v=$('custDlgName').value.trim();if(!v){$('custDlgError').textContent='ກອກຊື່ກ່ອນ';return false}if(v!==name&&customers.some(c=>c.name===v)){$('custDlgError').textContent='ມີລູກຄ້າຊື່ '+v+' ແລ້ວ';return false}const c=customers.find(c=>c.name===name),d=readFields('cd'),ph=$('cdPhone').value.replace(/[^\d+]/g,'');if(d.error){$('custDlgError').textContent=d.error;return false}if(c&&!c.group&&ph&&!/^\+?\d{8,13}$/.test(ph)){$('custDlgError').textContent='ກວດເບີໂທ (8 ຫາ 13 ໂຕເລກ)';return false}if(c){Object.assign(c,d.v);if(!c.group)c.phone=ph}if(v!==name)renCustomer(name,v);else{renderChatList();saveApp();toast('ບັນທຶກລາຍລະອຽດແລ້ວ')}if(activeChat){$('chatName').textContent=activeChat;chatInfoShow(activeChat)}}:()=>delCustomer(name);
@@ -3507,7 +3512,7 @@ function renderChatList(){renderPendingBills();applyFreeLock();$('addChat').hidd
   const messages=chatExamples.filter(m=>m.name===c.name),waiting=messages.filter(m=>(!m.kind||m.kind==='bill'||m.kind==='photo')&&!bills.some(b=>b.messageId===m.id)).length,last=messages.at(-1);
   const locked=freeChat!==null&&c.name!==freeChat;
   if(locked)return '<button class="row inboxRow lockedRow" data-customer="'+esc(c.name)+'"><div class="customerAvatar '+c.color+'">'+esc(c.name[0])+'</div><div class="rowinfo"><strong>'+esc(c.name)+' '+channelBadge(c.channel)+'</strong><small>ໄລ່ໄດ້ແຕ່ '+esc(freeChat)+'</small></div><div class="right"><span class="pill">'+icon('lock')+'</span></div></button>';
-  return '<div class="chatItem"><div class="chatActs"><button type="button" class="chatAct" data-ren-customer="'+esc(c.name)+'" aria-label="ແກ້ຊື່ '+esc(c.name)+'">'+icon('edit')+'</button><button type="button" class="chatAct del" data-del-customer="'+esc(c.name)+'" aria-label="ລົບ '+esc(c.name)+'">'+icon('trash')+'</button></div><button class="row inboxRow" data-customer="'+esc(c.name)+'"><div class="customerAvatar '+c.color+'">'+esc(c.name[0])+'</div><div class="rowinfo"><strong>'+esc(c.name)+' '+channelBadge(c.channel)+'</strong>'+(custInfo(c)?'<small class="custInfo">'+esc(custInfo(c))+'</small>':'')+'<small>'+esc(last?.text?.replace(/\n/g,' ')||(custInfo(c)?'':(c.group?'ກຸ່ມ':'')))+'</small></div><div class="right"><small>'+esc(last?.time||'')+'</small><br><span class="pill '+(waiting?'wait':'')+'">'+(waiting?waiting+' ບິນ':icon('check'))+'</span></div></button></div>';
+  return '<div class="chatItem"><div class="chatActs"><button type="button" class="chatAct" data-ren-customer="'+esc(c.name)+'" aria-label="ແກ້ຊື່ '+esc(c.name)+'">'+icon('edit')+'</button><button type="button" class="chatAct del" data-del-customer="'+esc(c.name)+'" aria-label="ລົບ '+esc(c.name)+'">'+icon('trash')+'</button></div><button class="row inboxRow" data-customer="'+esc(c.name)+'"><div class="customerAvatar '+c.color+'">'+esc(c.name[0])+'</div><div class="rowinfo"><strong>'+esc(c.name)+' '+channelBadge(c.channel)+'</strong>'+(custInfo(c)?'<small class="custInfo">'+custInfo(c)+'</small>':'')+'<small>'+esc(last?.text?.replace(/\n/g,' ')||(custInfo(c)?'':(c.group?'ກຸ່ມ':'')))+'</small></div><div class="right"><small>'+esc(last?.time||'')+'</small><br><span class="pill '+(waiting?'wait':'')+'">'+(waiting?waiting+' ບິນ':icon('check'))+'</span></div></button></div>';
  }).join('')||'<p class="empty">'+(customers.length?'ບໍ່ພົບແຊັດ':'ຍັງບໍ່ມີລູກຄ້າ · ເຊື່ອມ WhatsApp ຂອງທ່ານແລ້ວ ແຊັດລູກຄ້າຈະຂຶ້ນຢູ່ນີ້. ກົດ "+ ເພີ່ມເບີ / ກຸ່ມ" ເພື່ອເລີ່ມ')+'</p>';
 }
 function renderAttachment(file){
