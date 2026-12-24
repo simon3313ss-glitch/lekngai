@@ -327,6 +327,13 @@ body.tableFull #ledger{max-height:calc(100dvh - 150px)}
 .drawSet .drawDel.sure{width:auto;min-width:32px;padding:0 6px;background:#ff9a8a;color:#0d0d0d;font-weight:700;font-size:12px}
 .drawSettings,#drawSettings{-webkit-user-select:none;user-select:none}
 .dragH{-webkit-touch-callout:none}
+
+/* ແຖບລຸ່ມ: ສີເຫຼືອງເລື່ອນໄປຫາແທັບທີ່ກົດ (24/12) */
+#sideNav{position:relative}
+.navPill{position:absolute;left:0;top:0;width:0;height:0;border-radius:999px;background:var(--lime);box-shadow:0 4px 14px #f5c51840;pointer-events:none;z-index:0;transition:transform .35s cubic-bezier(.3,1.25,.4,1),width .35s,height .35s,opacity .2s}
+#bottomNav button,#sideNav button{position:relative;z-index:1;background:none!important;color:var(--muted)!important;font-weight:600;transition:color .25s}
+#bottomNav button.cur,#sideNav button.cur{color:var(--onlime)!important;font-weight:800}
+@media (prefers-reduced-motion:reduce){.navPill{transition:none}}
 </style>
 </head>
 <body>
@@ -3431,7 +3438,12 @@ $('plans').onclick=e=>{const n=e.target.closest('[data-choose]');if(!n||n.datase
 // Pro only: chat search, channel filters, waiting-only switch (capture: stops them before their own handlers)
 for(const t of ['click','focusin'])$('inboxTools').addEventListener(t,e=>{if(plan==='Pro')return;const x=e.target.closest('[data-channel]:not([data-channel=all]),#inboxSearch,.pendingSwitch');if(!x)return;e.preventDefault();e.stopPropagation();if(t==='focusin')e.target.blur();needPro('ຄົ້ນຫາແຊັດ ມີໃນ Pro')},true);
 const syncManualLedger=()=>{if(!$('manualArea').hidden){const n=$('customer').value;$('ledgerCustomer').value=customers.some(c=>c.name===n)?n:'all';$('ledgerCustomer').onchange()}};window.calcTitle=()=>{if(!$('bills').classList.contains('active'))return;const calc=!$('manualArea').hidden;$('pageTitle').textContent=calc?'ເຄື່ອງໄລ່':'ຕາຕະລາງ';$('pageSub').textContent=calc?'ໄລ່ບິນ ແລະ ກອກຜົນຫວຍ':'ຍອດຊື້ ແລະ ຍອດຖືກ ແຕ່ລະງວດ'};
-new MutationObserver(()=>{syncManualLedger();window.calcTitle()}).observe($('manualArea'),{attributes:true,attributeFilter:['hidden']});$('customer').addEventListener('change',syncManualLedger);bills.forEach(b=>{b.rates=b.rates||{...demoRates}});
+new MutationObserver(()=>{syncManualLedger();window.calcTitle()}).observe($('manualArea'),{attributes:true,attributeFilter:['hidden']});
+// the yellow pill slides to the tab that is open (ເຄື່ອງໄລ່ = the bills page with the bill box shown)
+const navMark=()=>{const calc=$('bills').classList.contains('active')&&!$('manualArea').hidden;for(const id of ['bottomNav','sideNav']){const nav=$(id);if(!nav)continue;let pill=nav.querySelector('.navPill');if(!pill){pill=document.createElement('span');pill.className='navPill';pill.setAttribute('aria-hidden','true');nav.prepend(pill)}
+ const btns=[...nav.querySelectorAll('button')],cur=calc?nav.querySelector('.navCalc'):btns.find(b=>b.classList.contains('active')&&!b.classList.contains('navCalc'));btns.forEach(b=>{b.classList.toggle('cur',b===cur);b===cur?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ if(!cur||!cur.offsetWidth){pill.style.opacity=0;continue}pill.style.opacity=1;pill.style.width=cur.offsetWidth+'px';pill.style.height=cur.offsetHeight+'px';pill.style.transform='translate('+cur.offsetLeft+'px,'+cur.offsetTop+'px)'}};
+new MutationObserver(navMark).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',navMark);requestAnimationFrame(navMark);$('customer').addEventListener('change',syncManualLedger);bills.forEach(b=>{b.rates=b.rates||{...demoRates}});
 const RATE_LABELS=[['top2','2ໂຕບົນ'],['bot2','2ໂຕລ່າງ'],['top3','3ໂຕບົນ'],['bot3','3ໂຕລ່າງ'],['tod3','3ໂຕ ໂຕດ'],['tail2','ທ້າຍ 2ໂຕ'],['runTop','ວິ່ງບົນ'],['runBot','ວິ່ງລ່າງ']];
 // only draws the reader knows (phoneLogic): a made-up name would get no prizes
 const ALL_DRAWS=[{name:'ລາວ',flag:'la'},{name:'ໄທ',flag:'th'},{name:'ຫວຽດ',flag:'vn',note:'4ໂມງ'},...[3,5,6,7,8,9].map(h=>({name:'ຫວຽດ '+h+'ໂມງ',flag:'vn'}))];
