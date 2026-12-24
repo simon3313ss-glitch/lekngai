@@ -178,19 +178,20 @@ body{background:radial-gradient(60% 40% at 15% 0,#ff9f0a38,transparent 70%) fixe
 .form input,.form textarea,.form select{background:#00000059;border-color:#ffffff1f}
 .loginScreen,#signup{background:#000000a6;-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
 
-/* ຕາຕະລາງໂທນດຽວກັບແອັບ (24/12): ກະຈົກມືດ, ຫົວສົ້ມ, ຍອດຖືກສີຂຽວ iPhone */
-.tablewrap{background:#ffffff0d;color:#fff;border-color:#ffffff1f}
-.ledger{background:transparent;color:#fff}
-.ledger th,.ledger td{border-color:#ffffff1a}
-.ledger thead th{background:#ff9f0a;color:#fff}
-.ledger thead .minor{background:#ff9f0a26;color:#ffcc80}
-.ledger tbody tr:nth-child(even){background:#ffffff08}
-.ledger tfoot tr{background:#ffffff1a}
-.ledger tfoot tr:nth-child(n+2){background:#ffffff0f}
-.ledger td.won{background:#30d1581f;color:#30d158}
-.cellIn{background:#00000059;border-color:#ffffff2e;color:#fff}
-.cellIn.edited,.ledger td.edited{background:#ffd60a29;color:#fff}
-.ledger .cellDelWrap .cellDel{background:#ff453a26;border-color:#ff453a66;color:#ff6961}
+/* ຕາຕະລາງແບບ Excel ແທ້ (24/12): ສີດຽວກັບໄຟລ໌ Excel ທີ່ໂຫຼດ (ຫົວ 1E5631, Arial), ຕາຂ່າຍເທົາ, ແຖບ A B C ແລະ ເລກແຖວ */
+.tablewrap{background:#fff;color:#000;border:1px solid #c6c6c6;border-radius:6px}
+.ledger{background:#fff;color:#000;font-family:Arial,"Noto Sans Lao","Lao Sangam MN",sans-serif;font-size:13px}
+.ledger th,.ledger td{border:1px solid #d4d4d4;padding:6px 8px}
+.ledger thead th{background:#1e5631;color:#fff;font-weight:700}
+.ledger thead .minor{background:#1e5631;color:#fff}
+.ledger tbody tr:nth-child(even),.ledger tfoot tr,.ledger tfoot tr:nth-child(n+2){background:#fff}
+.ledger tfoot tr{font-weight:700}
+.ledger tbody td:nth-child(2),.ledger tfoot td:nth-child(2){text-align:center}
+.ledger td.won{background:#c6efce;color:#006100}
+.ledger .xl{background:#f3f3f3!important;color:#5f5f5f!important;font-weight:400!important;font-size:11px;text-align:center!important;border-color:#c6c6c6;padding:3px 6px;min-width:26px}
+.cellIn{background:#fff;border-color:#9e9e9e;border-radius:2px;color:#000}
+.cellIn.edited,.ledger td.edited{background:#ffeb9c;color:#9c5700}
+.ledger .cellDelWrap .cellDel{background:#fff;border-color:#e0a8a8;border-radius:2px;color:#c00000}
 </style>
 </head>
 <body>
@@ -3073,10 +3074,10 @@ function renderLedger(){
  let html='<table class="ledger"><thead><tr><th rowspan="2">ລຳດັບ</th>'+groups.map(g=>'<th colspan="'+(T(g)?4:2)+'">'+flagIcon(g.draw.flag)+' '+esc(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+'<br>'+esc(g.draw.result||'ລໍຜົນ')+'</th>').join('')+'</tr><tr>'+groups.map(g=>'<th class="minor">ຊື້</th><th class="minor">ຖືກ</th>'+(T(g)?'<th class="minor">ຊື້ ບາດ</th><th class="minor">ຖືກ ບາດ</th>':'')).join('')+'</tr></thead><tbody>';
  for(let i=0;i<max;i++){html+='<tr><td>'+(i+1)+'</td>'+groups.map(g=>{const b=g.bills[i];const blank='<td></td><td></td>',t=T(g);if(!b)return blank+(t?blank:'');const f=b.thb?fmtB:fmt,tot=b.setTotal??b.total,pz=shownPrize(b,g.summary),inp=(k,v,on)=>'<input class="cellIn'+(on?' edited':'')+'" inputmode="decimal" data-cell="'+k+'" data-bill="'+b.no+'" value="'+(b.thb?v:v/1000)+'" aria-label="'+(k==='setTotal'?'ຊື້':'ຖືກ')+' ບິນ '+(i+1)+'">',pair=cellEdit?'<td><div class="cellDelWrap">'+inp('setTotal',tot,b.setTotal!=null)+'<button class="cellDel" type="button" data-cell-del="'+b.no+'" aria-label="ລົບບິນ '+(i+1)+'" title="ລົບບິນ">'+icon('trash')+'</button></div></td><td>'+(g.draw.result?inp('setPrize',pz,b.setPrize!=null):'')+'</td>':'<td class="'+(b.setTotal!=null?'edited':'')+'"><button data-origin="'+b.no+'" title="'+esc(b.name)+'">'+f(tot)+'</button></td><td class="'+(pz?'won ':'')+(b.setPrize!=null?'edited':'')+'">'+(g.draw.result?(pz?f(pz):'—'):'')+'</td>';return b.thb?blank+pair:pair+(t?blank:'')}).join('')+'</tr>'}
  html+='</tbody><tfoot><tr><td>ລວມຊື້</td>'+groups.map(g=>foot(g,fmt(g.summary.sales),fmtB(g.summary.thb?.sales))).join('')+'</tr><tr><td>ຍອດຖືກ</td>'+groups.map(g=>g.draw.result?foot(g,fmt(g.summary.prize),fmtB(g.summary.thb?.prize)):foot(g,'ລໍຜົນ','ລໍຜົນ')).join('')+'</tr><tr><td>ຄອມ '+comm+'%</td>'+groups.map(g=>g.draw.result?foot(g,fmt(g.summary.commission),fmtB(g.summary.thb?.commission)):foot(g,'ລໍຜົນ','ລໍຜົນ')).join('')+'</tr></tfoot></table>';
- $('ledger').innerHTML=html;
+ $('ledger').innerHTML=html;xlFrame($('ledger'));
  const settled=groups.filter(g=>g.draw.result).reduce((n,g)=>n+g.summary.sales,0);
  const settledT=groups.filter(g=>g.draw.result).reduce((n,g)=>n+(g.summary.thb?.sales||0),0);
- $('ledgerSummary').innerHTML='<table class="ledger" style="min-width:0"><thead><tr><th>ລາຍການ</th><th>ກີບ</th><th>ບາດ</th></tr></thead><tbody>'+[['ລວມຊື້',sum.sales,sum.thb?.sales],['ຊື້ທີ່ອອກຜົນແລ້ວ',settled,settledT],['ຄອມ '+comm+'%',sum.commission,sum.thb?.commission],['ຍອດຖືກ',sum.prize,sum.thb?.prize],['ລວມງວດອອກຜົນ',sum.profit,sum.thb?.profit]].map(([l,k,t])=>'<tr><td>'+l+'</td><td>'+fmtB(k)+'</td><td>'+fmtB(t)+'</td></tr>').join('')+'</tbody></table>';
+ $('ledgerSummary').innerHTML='<table class="ledger" style="min-width:0"><thead><tr><th>ລາຍການ</th><th>ກີບ</th><th>ບາດ</th></tr></thead><tbody>'+[['ລວມຊື້',sum.sales,sum.thb?.sales],['ຊື້ທີ່ອອກຜົນແລ້ວ',settled,settledT],['ຄອມ '+comm+'%',sum.commission,sum.thb?.commission],['ຍອດຖືກ',sum.prize,sum.thb?.prize],['ລວມງວດອອກຜົນ',sum.profit,sum.thb?.profit]].map(([l,k,t])=>'<tr><td>'+l+'</td><td>'+fmtB(k)+'</td><td>'+fmtB(t)+'</td></tr>').join('')+'</tbody></table>';xlFrame($('ledgerSummary'));
 }
 // Small, self-contained XLSX exporter for the offline prototype. Values are a snapshot of the selected ledger.
 function zipStored(files,type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'){
@@ -3116,6 +3117,10 @@ function buildLedgerWorkbook(selected){
 const fileBase=()=>{const v=$('ledgerCustomer').value;return 'ສະຫຼຸບ-'+(v==='all'?(customers[0]?.name||'ທຸກແຊັດ'):v)+'-'+demoDay};
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 // paint the table as it is on screen, cell by cell (no library; text, colours and borders from the page)
+// Excel's frame: a grey A B C row on top and a row number before every row
+function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows=[...t.rows],cols=Math.max(...rows.filter(r=>r.parentElement.tagName!=='THEAD').map(r=>[...r.cells].reduce((n,c)=>n+c.colSpan,0)),1);
+ rows.forEach((r,i)=>{const c=document.createElement(r.parentElement.tagName==='THEAD'?'th':'td');c.className='xl';c.textContent=i+1;r.prepend(c)});
+ const h=t.tHead||t.createTHead(),top=h.insertRow(0);top.innerHTML='<th class="xl"></th>'+Array.from({length:cols},(_,i)=>'<th class="xl">'+(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i))+'</th>').join('')}
 function tableJpeg(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const R=t.getBoundingClientRect(),pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(R.width+pad*2)*k;c.height=(R.height+top+pad)*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  g.fillStyle='#1d2b22';g.font='700 16px "Noto Sans Lao",sans-serif';g.textBaseline='middle';g.fillText((customers[0]?.name||'')+' · '+demoDay,pad,top/2);
  const clear=v=>!v||v==='transparent'||/rgba\(.*,\s*0\)$/.test(v);
