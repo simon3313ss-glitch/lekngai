@@ -487,6 +487,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #manualFromInbox,#pendingBills,#chat .inboxHeading{display:none!important}
 /* ສະຫຼຸບ without a ບາດ column: the row numbers stay narrow, ກີບ takes the rest (bug 24/12) */
 #ledgerSummary .ledger .xl{width:1%}#ledgerSummary .ledger :is(td,th):nth-child(3):last-child{width:100%}
+/* two counts, side by side, centred, a line between (ຜູ້ໃຊ້ 24/12: the button is gone) */
+#chat .inboxOverview{grid-template-columns:1fr 1fr;gap:0;padding:12px 0;text-align:center}#chat .inboxOverview>div+div{border-left:1px solid #a3a3a333}#chat .inboxOverview strong{font-size:26px}
+#chat .inboxOverview>div:nth-child(2) strong{color:var(--lime)}
 </style>
 </head>
 <body>
