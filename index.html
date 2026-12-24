@@ -3249,6 +3249,10 @@ function showWa(){const name=accountName||'ຜູ້ໃຊ້';$('login').hidden
 // sign in: name and a phone number proved by a code sent to it. Demo: no SMS is sent, the code is shown on screen
 // shortcut: the real app sends the code by SMS / WhatsApp from a server and checks it there; upgrade with the server move
 const laoPhone=v=>{let d=String(v).replace(/\D/g,'');if(d.startsWith('856'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return /^(20\d{8}|30\d{7})$/.test(d)?'+856'+d:''};
+// the number spaced as it is written in Laos: 020 9301 5314 · 030 512 3456 · +856 20 9301 5314
+const spacePhone=v=>{const plus=/^\s*\+/.test(v);let d=v.replace(/\D/g,'');if(plus||d.startsWith('856')){d=d.replace(/^856/,'').slice(0,10);return ('+856 '+[d.slice(0,2),d.slice(2,d.startsWith('30')?5:6),d.slice(d.startsWith('30')?5:6)].filter(Boolean).join(' ')).trim()}
+ d=d.slice(0,11);const m=d.startsWith('030')?[3,6]:[3,7];return [d.slice(0,m[0]),d.slice(m[0],m[1]),d.slice(m[1])].filter(Boolean).join(' ')};
+$('signPhone').addEventListener('input',e=>{const el=e.target,atEnd=el.selectionStart===el.value.length,v=spacePhone(el.value);if(v!==el.value){el.value=v;if(atEnd)el.setSelectionRange(v.length,v.length)}});
 let signWant=null;
 function showSignup(){$('signup').hidden=!!accountPhone;$('signStep1').hidden=false;$('signStep2').hidden=true;$('signName').value=accountName}
 $('signStep1').onsubmit=e=>{e.preventDefault();const name=$('signName').value.trim(),phone=laoPhone($('signPhone').value);if(!name)return $('signError').textContent='ກອກຊື່ກ່ອນ';if(!phone)return $('signError').textContent='ເບີໂທລາວ: 020 ຕາມດ້ວຍ 8 ໂຕ ຫຼື 030 ຕາມດ້ວຍ 7 ໂຕ';
