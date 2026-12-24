@@ -460,6 +460,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledgerSummary th.fxKip{background:#262626!important;color:#f5f5f5!important}#ledgerSummary th.fxThb{background:#f5c518!important;color:#0d0d0d!important}
 #ledgerSummary td.fx{border-left:1px solid #e2e2e2!important}#ledgerSummary td.fxNet{font-weight:700!important;font-size:14px;border-top:2px solid #4a4a4a!important;border-bottom:2px solid #4a4a4a!important}
 #ledgerSummary tr.fxGap td:not(.xl){background:#fff!important;border-left:0;border-right:0;height:14px;padding:0}
+/* table heads yellow (ຜູ້ໃຊ້ 24/12): ລຳດັບ, each draw, ຊື້ / ຖືກ, the ສະຫຼຸບ title; draws alternate two yellows */
+#ledger thead th.cOrd,#ledger thead tr:nth-child(2) th.gA{background:#f5c518!important;color:#0d0d0d!important}
+#ledger thead tr:nth-child(2) th.gB{background:#ffd84d!important;color:#0d0d0d!important}
+#ledger thead tr:nth-child(3) th.gA{background:#ffe680!important;color:#0d0d0d!important}#ledger thead tr:nth-child(3) th.gB{background:#fff0b3!important;color:#0d0d0d!important}
+#ledger .gStart{border-left-color:#c9a000!important}#ledgerSummary th.fxTitle{background:#f5c518!important;color:#0d0d0d!important}
 </style>
 </head>
 <body>
@@ -3399,7 +3404,7 @@ function buildLedgerWorkbook(selected){
   const put=(r,c,v,st,span=1)=>{(rows[r]||=[])[c]={v,s:st};if(span>1){merges.push([r,c,r,c+span-1]);for(let i=1;i<span;i++)rows[r][c+i]={v:'',s:st}}};
   let c0=1;const starts=groups.map(g=>{const at_=c0;c0+=T(g)?4:2;return at_}),W=Math.max(c0,3);
   put(0,0,chat.name+' · '+channelNames[chat.channel]+' · '+dmy(demoDay),S({bold:1,size:14,color:XL.navy,grid:false}));
-  const hd=S({bold:1,fill:'262626',color:'FFFFFF',align:'center'}),mn=S({bold:1,fill:'E0E0E0',align:'center'});
+  const hd=S({bold:1,fill:'F5C518',color:'0D0D0D',align:'center'}),mn=S({bold:1,fill:'FFF0B3',align:'center'});
   put(2,0,'ລຳດັບ',hd);put(3,0,'',hd);merges.push([2,0,3,0]);
   groups.forEach((g,i)=>{const n=T(g)?4:2;put(2,starts[i],(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+' · '+(g.draw.result||'ລໍຜົນ'),hd,n);['ຊື້','ຖືກ',...(T(g)?['ຊື້ ບາດ','ຖືກ ບາດ']:[])].forEach((h,k)=>put(3,starts[i]+k,h,mn))});
   const max=Math.max(1,...groups.map(g=>g.bills.length));let r=4;
@@ -3407,7 +3412,7 @@ function buildLedgerWorkbook(selected){
   footRows(groups).forEach((row,ri,all)=>{const e={top:ri===0,bottom:ri===all.length-1},fl=XL[row.k];put(r,0,row.label,S({bold:1,fill:fl,...e}));groups.forEach((g,gi)=>[false,...(T(g)?[true]:[])].forEach((t,h)=>{const[a,b]=row.cells(g,t),f=t?B:K;put(r,starts[gi]+h*2,a,S({bold:1,fill:fl,fmt:f,...e}));put(r,starts[gi]+h*2+1,b,S({bold:1,fill:fl,fmt:f,color:row.red?XL.red:undefined,...e}))}));r++});
   // ສະຫຼຸບ: columns A (label), B ກີບ, C ບາດ, as the Mac's
   r+=2;const Sm=sumRows(groups,sum),N=Sm.net;
-  put(r++,0,Sm.title,S({bold:1,size:13,fill:XL.navy,color:'FFFFFF',align:'center',top:1}),3);
+  put(r++,0,Sm.title,S({bold:1,size:13,fill:'F5C518',color:'0D0D0D',align:'center',top:1}),3);
   put(r,0,'',S({fill:XL.head,bottom:1}));put(r,1,'ກີບ',S({bold:1,fill:XL.kip,color:'FFFFFF',align:'center',bottom:1}));put(r++,2,'ບາດ',S({bold:1,fill:XL.thb,align:'center',bottom:1}));
   for(const[l,k,kv,bv,o]of Sm.rows){const e={bold:o.bold,bottom:o.last};put(r,0,l,S({fill:XL[k],...e}));put(r,1,kv,S({fill:XL[k],fmt:SK,align:'right',color:o.red?XL.red:undefined,...e}));put(r++,2,bv,S({fill:XL[k],fmt:SB,align:'right',color:o.red?XL.red:undefined,...e}))}
   r++;const tone=v=>{const t=N.tone(v);return t==='plus'?{fill:XL.plus,color:'0D0D0D'}:t==='minus'?{fill:XL.minus,color:XL.red}:{fill:XL.pl}},big={bold:1,size:13,top:1,bottom:1};
