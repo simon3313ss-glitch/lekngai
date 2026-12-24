@@ -434,7 +434,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .photoCheck:not(.noPhoto) .pcPhoto.tall:not(.zoom) img{max-height:calc(92dvh - 120px)}
 @media(max-width:760px){.photoCheck{padding:12px}.photoCheck:not(.noPhoto) #pcLines .pcLine{grid-template-columns:minmax(0,1fr) 34px;padding:6px;gap:4px}.photoCheck:not(.noPhoto) .pcNo{display:none}.photoCheck:not(.noPhoto) .pcLine input{font-size:15px;padding:7px 8px}.photoCheck:not(.noPhoto) .pcSeen{width:34px;height:34px}.photoCheck:not(.noPhoto) .pcLine small{font-size:11.5px}}
 /* layout pass (24/12, seen on a 390px phone) */
-.chatItem>.inboxRow{position:static;min-height:72px;padding:12px 0}.chatItem>.inboxRow:has(.right>*:not(small,br)){min-height:96px}.chatItem>.inboxRow:not(:has(.right>*:not(small,br)))~.chatActs,.chatItem:not(:has(.right>*:not(small,br)))>.chatActs{top:50%;transform:translateY(-50%)}.chatItem>.inboxRow .rowinfo{padding-right:84px}
+.chatItem>.inboxRow{position:static;min-height:0;padding:6px 0}.card.chatlist{padding:8px 14px}.chatItem>.inboxRow:has(.right>*:not(small,br)){min-height:96px}.chatItem>.inboxRow:not(:has(.right>*:not(small,br)))~.chatActs,.chatItem:not(:has(.right>*:not(small,br)))>.chatActs{top:50%;transform:translateY(-50%)}.chatItem>.inboxRow .rowinfo{padding-right:84px}
 .chatActs{top:12px;right:10px;transform:none}
 .chatItem>.inboxRow .right{position:absolute;right:12px;bottom:12px;text-align:right}.chatItem>.inboxRow .right>small,.chatItem>.inboxRow .right>br{display:none}
 .custInfo{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.6}
