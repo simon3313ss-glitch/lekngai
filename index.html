@@ -433,6 +433,21 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .photoCheck:not(.noPhoto) .pcPhoto{position:sticky;top:0;max-height:calc(92dvh - 120px)}
 .photoCheck:not(.noPhoto) .pcPhoto.tall:not(.zoom) img{max-height:calc(92dvh - 120px)}
 @media(max-width:760px){.photoCheck{padding:12px}.photoCheck:not(.noPhoto) #pcLines .pcLine{grid-template-columns:minmax(0,1fr) 34px;padding:6px;gap:4px}.photoCheck:not(.noPhoto) .pcNo{display:none}.photoCheck:not(.noPhoto) .pcLine input{font-size:15px;padding:7px 8px}.photoCheck:not(.noPhoto) .pcSeen{width:34px;height:34px}.photoCheck:not(.noPhoto) .pcLine small{font-size:11.5px}}
+/* layout pass (24/12, seen on a 390px phone) */
+.chatItem>.inboxRow{position:static;min-height:96px}.chatItem>.inboxRow .rowinfo{padding-right:84px}
+.chatActs{top:12px;right:10px;transform:none}
+.chatItem>.inboxRow .right{position:absolute;right:12px;bottom:12px;text-align:right}.chatItem>.inboxRow .right>small,.chatItem>.inboxRow .right>br{display:none}
+.custInfo{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.6}
+.chatMeta{align-items:flex-start}#backChat{margin-top:1px;padding-top:4px}
+.chatBill .unreadBox small{text-align:left;margin-top:2px}.chatBill [data-unread-fix]{width:100%;justify-content:center;margin-top:8px}
+.uLine{border-left:3px solid transparent}
+.unreadItem .dupBtns{grid-template-columns:1fr 1fr}
+.miniNote:empty{display:none}#resError:empty,#billError:empty,#addError:empty,#custDlgError:empty{display:none}
+.billPhotoRow+.miniNote{margin-top:8px}
+.inboxOverview .secondary{padding:8px 14px;border-radius:999px;min-width:84px}
+.drawRateRow .rateBtn small{font-size:14px;white-space:nowrap;margin-right:6px}
+.accountrow>span:last-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:760px){.photoCheck:not(.noPhoto) #pcOk{width:100%;font-size:14px;padding:10px 8px;justify-content:center}}
 </style>
 </head>
 <body>
@@ -3540,7 +3555,7 @@ function renderChatMessages(){
   const b=bills.find(b=>b.messageId===m.id),d=draws.find(x=>x.name===m.draw);
   const nth=b?bills.filter(x=>x.draw===b.draw&&x.name===b.name&&x.no<=b.no).length:0;
   const status=b?icon('check')+' ໄລ່ແລ້ວ · ບິນ #'+nth:m.error?'ໄລ່ບໍ່ໄດ້':'ຍັງບໍ່ໄດ້ໄລ່';
-  return '<article class="chatBill '+(b?'done':m.error?'errorBill':'')+'"><div class="statusLine"><span class="status">'+status+'</span><span class="pill">'+flagIcon(d.flag)+' '+esc(d.custom?d.name:(d.time||d.name))+'</span></div>'+(m.marks&&!b?'<div class="chatText unreadBox">'+markHtml(m.marks)+'</div>':'<div class="chatText">'+esc(m.text)+'</div>')+renderAttachment(m.file)+(b?'<strong class="chatAmount">'+money(b.total,b.thb)+'</strong>':'<button class="primary" data-chat-calc="'+m.id+'">'+icon('calc')+'ໄລ່ບິນ'+(plan!=='Pro'?' '+icon('lock'):'')+'</button>')+(m.error&&!b?'<button type="button" class="secondary" data-unread-fix="'+esc(m.unreadId||'')+'">'+icon('edit')+'ແກ້ບິນ</button>':'')+'<small>'+esc(m.time)+'</small></article>';
+  return '<article class="chatBill '+(b?'done':m.error?'errorBill':'')+'"><div class="statusLine"><span class="status">'+status+'</span><span class="pill">'+flagIcon(d.flag)+' '+esc(d.custom?d.name:(d.time||d.name))+'</span></div>'+(m.marks&&!b?'<div class="chatText unreadBox">'+markHtml(m.marks)+'</div>':'<div class="chatText">'+esc(m.text)+'</div>')+renderAttachment(m.file)+(b?'<strong class="chatAmount">'+money(b.total,b.thb)+'</strong>':m.marks?'':'<button class="primary" data-chat-calc="'+m.id+'">'+icon('calc')+'ໄລ່ບິນ'+(plan!=='Pro'?' '+icon('lock'):'')+'</button>')+(m.error&&!b?'<button type="button" class="primary" data-unread-fix="'+esc(m.unreadId||'')+'">'+icon('edit')+'ແກ້ບິນ</button>':'')+'<small>'+esc(m.time)+'</small></article>';
  }).join('');
  const sf=$('chatMessages').closest('.chatSurface');if(sf)requestAnimationFrame(()=>{sf.scrollTop=sf.scrollHeight;$('chatMessages').lastElementChild?.scrollIntoView({block:'nearest'})});
 }
