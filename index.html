@@ -434,7 +434,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .photoCheck:not(.noPhoto) .pcPhoto.tall:not(.zoom) img{max-height:calc(92dvh - 120px)}
 @media(max-width:760px){.photoCheck{padding:12px}.photoCheck:not(.noPhoto) #pcLines .pcLine{grid-template-columns:minmax(0,1fr) 34px;padding:6px;gap:4px}.photoCheck:not(.noPhoto) .pcNo{display:none}.photoCheck:not(.noPhoto) .pcLine input{font-size:15px;padding:7px 8px}.photoCheck:not(.noPhoto) .pcSeen{width:34px;height:34px}.photoCheck:not(.noPhoto) .pcLine small{font-size:11.5px}}
 /* layout pass (24/12, seen on a 390px phone) */
-.chatItem>.inboxRow{position:static;min-height:96px}.chatItem>.inboxRow .rowinfo{padding-right:84px}
+.chatItem>.inboxRow{position:static;min-height:72px;padding:12px 0}.chatItem>.inboxRow:has(.right>*:not(small,br)){min-height:96px}.chatItem>.inboxRow:not(:has(.right>*:not(small,br)))~.chatActs,.chatItem:not(:has(.right>*:not(small,br)))>.chatActs{top:50%;transform:translateY(-50%)}.chatItem>.inboxRow .rowinfo{padding-right:84px}
 .chatActs{top:12px;right:10px;transform:none}
 .chatItem>.inboxRow .right{position:absolute;right:12px;bottom:12px;text-align:right}.chatItem>.inboxRow .right>small,.chatItem>.inboxRow .right>br{display:none}
 .custInfo{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.6}
@@ -450,6 +450,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 @media(max-width:760px){.photoCheck:not(.noPhoto) #pcOk{width:100%;font-size:14px;padding:10px 8px;justify-content:center}}
 /* messages not opened yet (24/12): a round count beside the avatar's row, like a chat app */
 .chatItem>.inboxRow .right{display:flex;align-items:center;gap:6px}.newCount{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--lime);color:#14271e;font-size:12px;font-weight:800;display:grid;place-items:center}
+/* footer + summary as the Mac's Excel (24/12): one colour, one meaning */
+:is(#ledger,#ledgerSummary) td.fx{color:#1B2433!important;font-weight:400}:is(#ledger,#ledgerSummary) td.fx.fxB,:is(#ledger,#ledgerSummary) td.fx:first-of-type,#ledger td.fx.cOrd{font-weight:700}
+#ledger tfoot td.fx,#ledgerSummary td.fx{text-align:right}#ledger tfoot td.fx.cOrd,#ledgerSummary td.fx:nth-child(2){text-align:left!important}
+:is(#ledger,#ledgerSummary) td.fx.fx-sales{background:#E4DFF0!important}:is(#ledger,#ledgerSummary) td.fx.fx-won{background:#F3EAD7!important}:is(#ledger,#ledgerSummary) td.fx.fx-comm{background:#E7E6E6!important}:is(#ledger,#ledgerSummary) td.fx.fx-pl{background:#F2F2F2!important}
+:is(#ledger,#ledgerSummary) td.fx.fx-plus{background:#00B050!important;color:#fff!important}:is(#ledger,#ledgerSummary) td.fx.fx-minus{background:#F4B183!important;color:#000!important}
+:is(#ledger,#ledgerSummary) td.fx.fxRed{color:#C00000!important}:is(#ledger,#ledgerSummary) td.fx.fxTop{border-top:2px solid #7F8A9C!important}:is(#ledger,#ledgerSummary) td.fx.fxBot{border-bottom:2px solid #7F8A9C!important}
+#ledgerSummary th.fxTitle{background:#1F3864!important;color:#fff!important;font-size:14px;text-align:center}#ledgerSummary th.fxHead{background:#D9D9D9!important}
+#ledgerSummary th.fxKip{background:#DDEBF7!important;color:#1B2433!important}#ledgerSummary th.fxThb{background:#FFF2CC!important;color:#1B2433!important}
+#ledgerSummary td.fx{border-left:1px solid #e2e2e2!important}#ledgerSummary td.fxNet{font-weight:700!important;font-size:14px;border-top:2px solid #7F8A9C!important;border-bottom:2px solid #7F8A9C!important}
+#ledgerSummary tr.fxGap td:not(.xl){background:#fff!important;border-left:0;border-right:0;height:14px;padding:0}
 </style>
 </head>
 <body>
@@ -3317,6 +3327,20 @@ function ledgerSum(list){const add=(a,b)=>{for(const k in b)if(typeof b[k]==='nu
    for(const o of [t,X]){o.sales=(o.sales||0)+dS;o.prize=(o.prize||0)+dP;o.commission=(o.commission||0)+dC;o.payout=(o.payout||0)+dP+dC;o.profit=(o.profit||0)+dS-dP-dC}}
   sum.draws.push(summary);add(sum,x);if(x.thb)sum.thb=add(sum.thb||{},x.thb);return {draw:d,bills:bs,summary}});
  return {groups,sum}}
+// the footer and the summary as the Mac's Excel writes them (bot/excel.py, ຜູ້ໃຊ້ 24/12): the same rows, order, words and colours, on screen and in every download
+const XL={sales:'E4DFF0',won:'F3EAD7',comm:'E7E6E6',head:'D9D9D9',kip:'DDEBF7',thb:'FFF2CC',navy:'1F3864',pl:'F2F2F2',plus:'00B050',minus:'F4B183',red:'C00000',line:'7F8A9C'},G2=['top2','bot2','tail2'],G3=['top3','bot3','tod3'];
+const winsOf=(g,thb,ks)=>(g.summary.wins||[]).filter(w=>!!w.thb===thb&&(ks?ks.includes(w.kind):!G2.includes(w.kind)&&!G3.includes(w.kind))).reduce((a,w)=>[a[0]+w.kip,a[1]+(w.prize??w.kip*w.rate)],[0,0]);
+// per row: label, colour kind, and for a group (thb: its ບາດ half) its two cells [under ຊື້, under ຖືກ]: a number, or '' for nothing; red: the ຖືກ cell is the money that won
+function footRows(groups){const sm=(g,t)=>t?g.summary.thb||{}:g.summary,known=g=>!!g.draw.result,other=groups.some(g=>known(g)&&(winsOf(g,false)[0]||winsOf(g,true)[0]));
+ const kind=(label,ks)=>[label,'won',(g,t)=>{if(!known(g))return['',''];const w=winsOf(g,t,ks);return[w[1],w[0]||'']},true];
+ return [['ລວມຊື້','sales',(g,t)=>[sm(g,t).sales||0,'']],['ຍອດຖືກ','won',(g,t)=>known(g)?[sm(g,t).prize||0,'']:['','']],kind('ຖືກ2ໂຕ',G2),kind('ຖືກ3ໂຕ',G3),...(other?[kind('ຖືກອື່ນ')]:[]),[comm+'%','comm',(g,t)=>known(g)?[sm(g,t).commission||0,'']:['','']]].map(([label,k,cells,red])=>({label,k,cells,red}))}
+const dmy=d=>d.split('-').reverse().join('/');
+function sumRows(groups,sum){const done=groups.filter(g=>g.draw.result),wait=groups.filter(g=>!g.draw.result&&g.bills.length).length,tot=(t,ks)=>done.reduce((n,g)=>n+winsOf(g,t,ks)[1],0),sold=t=>done.reduce((n,g)=>n+((t?g.summary.thb?.sales:g.summary.sales)||0),0);
+ const rows=[...(wait?[['ລວມຊື້','sales',sum.sales||0,sum.thb?.sales||0,{bold:1}]]:[]),[wait?'ຊື້ທີ່ອອກຜົນແລ້ວ':'ຊື້','sales',sold(false),sold(true),{bold:1}],[comm+'%','comm',sum.commission||0,sum.thb?.commission||0,{}],['ຖືກ 2 ໂຕ','won',tot(false,G2),tot(true,G2),{red:1}],['ຖືກ 3 ໂຕ','won',tot(false,G3),tot(true,G3),{red:1}],['ຍອດຖືກ','won',sum.prize||0,sum.thb?.prize||0,{red:1,last:1}]];
+ const k=sum.profit||0,b=sum.thb?.profit||0,mixed=(k>0&&b<0)||(k<0&&b>0);
+ return {title:'ສະຫຼຸບ '+dmy(demoDay)+(wait?'  (ລໍຜົນ '+wait+' ງວດ)':''),rows,net:{label:mixed?'ຜົນ':k>0||b>0?'ສົ່ງແມ່':k<0||b<0?'ແມ່ສົ່ງ':'ລວມ',k,b,mixed,tone:v=>v>0?'plus':v<0?'minus':'pl'}}}
+// "647,000 ກີບ", "-" for none; a net says its side only when ກີບ and ບາດ go different ways
+const sumMoney=(v,cu,mixed)=>!v?'-':(mixed?(v>0?'ສົ່ງແມ່ ':'ແມ່ສົ່ງ '):'')+Math.abs(v).toLocaleString('en-US')+' '+cu;
 function renderLedger(){
  const selected=$('ledgerCustomer').value;
  const chat=customers.find(c=>c.name===selected);
@@ -3334,11 +3358,13 @@ function renderLedger(){
  const T=g=>g.bills.some(b=>b.thb),foot=(g,k,t)=>'<td colspan="2">'+k+'</td>'+(T(g)?'<td colspan="2">'+t+'</td>':'');
  let html='<table class="ledger"><thead><tr><th rowspan="2">ລຳດັບ</th>'+groups.map(g=>'<th colspan="'+(T(g)?4:2)+'" class="resHead" data-res-draw="'+esc(g.draw.name)+'" title="ກົດເພື່ອກອກເລກທີ່ອອກ">'+flagIcon(g.draw.flag)+' '+esc(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+'<br>'+esc(g.draw.result||'ລໍຜົນ')+'</th>').join('')+'</tr><tr>'+groups.map(g=>'<th class="minor">ຊື້</th><th class="minor">ຖືກ</th>'+(T(g)?'<th class="minor">ຊື້ ບາດ</th><th class="minor">ຖືກ ບາດ</th>':'')).join('')+'</tr></thead><tbody>';
  for(let i=0;i<max;i++){html+='<tr><td>'+(i+1)+'</td>'+groups.map(g=>{const b=g.bills[i];const blank='<td></td><td></td>',t=T(g);if(!b)return blank+(t?blank:'');const f=b.thb?fmtB:fmt,tot=b.setTotal??b.total,pz=shownPrize(b,g.summary),inp=(k,v,on)=>'<input class="cellIn'+(on?' edited':'')+'" inputmode="decimal" data-cell="'+k+'" data-bill="'+b.no+'" value="'+(b.thb?v:v/1000)+'" aria-label="'+(k==='setTotal'?'ຊື້':'ຖືກ')+' ບິນ '+(i+1)+'">',pair=cellEdit?'<td><div class="cellDelWrap">'+inp('setTotal',tot,b.setTotal!=null)+'<button class="cellDel" type="button" data-cell-del="'+b.no+'" aria-label="ລົບບິນ '+(i+1)+'" title="ລົບບິນ">'+icon('trash')+'</button></div></td><td>'+(g.draw.result?inp('setPrize',pz,b.setPrize!=null):'')+'</td>':'<td class="'+(b.setTotal!=null?'edited':'')+'"><button data-origin="'+b.no+'" title="'+esc(b.name)+'">'+f(tot)+'</button></td><td class="'+(pz?'won ':'')+(b.setPrize!=null?'edited':'')+'">'+(g.draw.result?(pz?f(pz):'—'):'')+'</td>';return b.thb?blank+pair:pair+(t?blank:'')}).join('')+'</tr>'}
- html+='</tbody><tfoot><tr><td>ລວມຊື້</td>'+groups.map(g=>foot(g,fmt(g.summary.sales),fmtB(g.summary.thb?.sales))).join('')+'</tr><tr><td>ຍອດຖືກ</td>'+groups.map(g=>g.draw.result?foot(g,fmt(g.summary.prize),fmtB(g.summary.thb?.prize)):foot(g,'ລໍຜົນ','ລໍຜົນ')).join('')+'</tr><tr><td>ຄອມ '+comm+'%</td>'+groups.map(g=>g.draw.result?foot(g,fmt(g.summary.commission),fmtB(g.summary.thb?.commission)):foot(g,'ລໍຜົນ','ລໍຜົນ')).join('')+'</tr></tfoot></table>';
+ const dash=(v,f)=>v===''?'':v?f(v):'-';
+ html+='</tbody><tfoot>'+footRows(groups).map((row,ri,all)=>'<tr><td class="fx fx-'+row.k+(ri===0?' fxTop':'')+(ri===all.length-1?' fxBot':'')+'">'+esc(row.label)+'</td>'+groups.map(g=>[false,...(T(g)?[true]:[])].map(t=>{const[a,b]=row.cells(g,t),f=t?fmtB:fmt,c='fx fx-'+row.k+(ri===0?' fxTop':'')+(ri===all.length-1?' fxBot':'');return '<td class="'+c+'">'+dash(a,f)+'</td><td class="'+c+(row.red?' fxRed':'')+'">'+(b===''?'':f(b))+'</td>'}).join('')).join('')+'</tr>').join('')+'</tfoot></table>';
  $('ledger').innerHTML=html;xlFrame($('ledger'));xlFreeze($('ledger').querySelector('table'));fzObs.observe($('ledger'));
  const settled=groups.filter(g=>g.draw.result).reduce((n,g)=>n+g.summary.sales,0);
  const settledT=groups.filter(g=>g.draw.result).reduce((n,g)=>n+(g.summary.thb?.sales||0),0);
- $('ledgerSummary').innerHTML='<table class="ledger" style="min-width:0"><thead><tr><th>ລາຍການ</th><th>ກີບ</th><th>ບາດ</th></tr></thead><tbody>'+[['ລວມຊື້',sum.sales,sum.thb?.sales],['ຊື້ທີ່ອອກຜົນແລ້ວ',settled,settledT],['ຄອມ '+comm+'%',sum.commission,sum.thb?.commission],['ຍອດຖືກ',sum.prize,sum.thb?.prize],['ລວມງວດອອກຜົນ',sum.profit,sum.thb?.profit]].map(([l,k,t])=>'<tr><td>'+l+'</td><td>'+fmtB(k)+'</td><td>'+fmtB(t)+'</td></tr>').join('')+'</tbody></table>';xlFrame($('ledgerSummary'));
+ const S=sumRows(groups,sum),N=S.net;
+ $('ledgerSummary').innerHTML='<table class="ledger xlSum" style="min-width:0"><thead><tr><th colspan="3" class="fxTitle">'+esc(S.title)+'</th></tr><tr><th class="fxHead"></th><th class="fxKip">ກີບ</th><th class="fxThb">ບາດ</th></tr></thead><tbody>'+S.rows.map(([l,k,kv,bv,o])=>'<tr><td class="fx fx-'+k+(o.bold?' fxB':'')+(o.last?' fxBot':'')+'">'+esc(l)+'</td>'+[[kv,'ກີບ'],[bv,'ບາດ']].map(([v,cu])=>'<td class="fx fx-'+k+(o.bold?' fxB':'')+(o.red&&v?' fxRed':'')+(o.last?' fxBot':'')+'">'+sumMoney(v,cu)+'</td>').join('')+'</tr>').join('')+'<tr class="fxGap"><td colspan="3"></td></tr><tr><td class="fx fxNet fx-'+N.tone(N.mixed?0:N.k+N.b)+'">'+N.label+'</td><td class="fx fxNet fx-'+N.tone(N.k)+'">'+sumMoney(N.k,'ກີບ',N.mixed)+'</td><td class="fx fxNet fx-'+N.tone(N.b)+'">'+sumMoney(N.b,'ບາດ',N.mixed)+'</td></tr></tbody></table>';xlFrame($('ledgerSummary'));
 }
 // Small, self-contained XLSX exporter for the offline prototype. Values are a snapshot of the selected ledger.
 function zipStored(files,type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'){
@@ -3355,23 +3381,53 @@ function zipStored(files,type='application/vnd.openxmlformats-officedocument.spr
 }
 function buildLedgerWorkbook(selected){
  const xml=v=>esc(String(v??'')).replace(/[^\x09\x0a\x0d\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'');
- const sheetRows=chat=>{
-  const own=bills.filter(b=>b.name===chat.name).slice().reverse(),results=Object.fromEntries(draws.map(d=>[d.name,d.result]));
-  const {sum}=ledgerSum(own);
-  const rows=[[chat.name+' · '+channelNames[chat.channel],demoDay],[],['ລຳດັບ','ງວດ','ເລກອອກ','ຍອດຊື້ (ກີບ)','ຍອດຊື້ (ບາດ)','ຍອດຖືກ (ກີບ)','ຍອດຖືກ (ບາດ)','ບິນຕົ້ນສະບັບ','ເວລາ']];
-  for(const d of draws){const group=sum.draws.find(g=>g.draw===d.name);own.filter(b=>b.draw===d.name).forEach((b,i)=>{const prize=shownPrize(b,group),tot=b.setTotal??b.total;rows.push([i+1,d.name+' '+d.time,d.result||'ລໍຜົນ',b.thb?0:tot,b.thb?tot:0,d.result&&!b.thb?prize:'',d.result&&b.thb?prize:'',b.text,b.time])});}
-  rows.push([],['ສະຫຼຸບຍອດ','ກີບ','ບາດ'],['ລວມຊື້',sum.sales,sum.thb?.sales||0],['ຊື້ທີ່ອອກຜົນແລ້ວ',sum.draws.filter(g=>results[g.draw]).reduce((n,g)=>n+g.sales,0),sum.draws.filter(g=>results[g.draw]).reduce((n,g)=>n+(g.thb?.sales||0),0)],['ຄອມ '+comm+'%',sum.commission,sum.thb?.commission||0],['ຍອດຖືກ',sum.prize,sum.thb?.prize||0],['ລວມງວດອອກຜົນ',sum.profit,sum.thb?.profit||0]);
-  return rows;
- };
- const chats=customers.filter(c=>selected==='all'||c.name===selected),ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships',header='<?xml version="1.0" encoding="UTF-8"?>';
+ // styles made as they are asked for: { bold, color, size, fill, fmt, align, top, bottom } → one cellXfs index
+ const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],fmts=[],xfs=[],memo={};
+ const at=(arr,x)=>{let i=arr.indexOf(x);if(i<0)i=arr.push(x)-1;return i};
+ const S=(o={})=>{const key=JSON.stringify(o);if(key in memo)return memo[key];
+  const font=at(fonts,'<font>'+(o.bold?'<b/>':'')+'<sz val="'+(o.size||11)+'"/><color rgb="FF'+(o.color||'1B2433')+'"/><name val="Arial"/></font>'),
+   fill=o.fill?at(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+o.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0,
+   side=(n,w)=>'<'+n+(w?' style="'+w+'"><color rgb="FF'+(w==='medium'?XL.line:'BFBFBF')+'"/></'+n+'>':'/>'),
+   border=o.grid===false?0:at(borders,'<border>'+side('left','thin')+side('right','thin')+side('top',o.top?'medium':'thin')+side('bottom',o.bottom?'medium':'thin')+'<diagonal/></border>'),
+   fmt=o.fmt?164+at(fmts,o.fmt):0;
+  return memo[key]=xfs.push('<xf numFmtId="'+fmt+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1"'+(fmt?' applyNumberFormat="1"':'')+(o.align?' applyAlignment="1"><alignment horizontal="'+o.align+'" vertical="center" wrapText="1"/></xf>':'/>'))-1};
+ S({grid:false});
+ const K='#,##0,;-#,##0,;"-"',B='#,##0.##;-#,##0.##;"-"',SK='#,##0" ກີບ";-#,##0" ກີບ";"-"',SB='#,##0.##" ບາດ";-#,##0.##" ບາດ";"-"',NK='"ສົ່ງແມ່ "#,##0" ກີບ";"ແມ່ສົ່ງ "#,##0" ກີບ";"-"',NB='"ສົ່ງແມ່ "#,##0.##" ບາດ";"ແມ່ສົ່ງ "#,##0.##" ບາດ";"-"',AK='#,##0" ກີບ";#,##0" ກີບ";"-"',AB='#,##0.##" ບາດ";#,##0.##" ບາດ";"-"';
+ // one sheet: the table as on screen (ລຳດັບ, each draw ຊື້ | ຖືກ, the footer), then the ສະຫຼຸບ box, then each bill as written
+ const sheetOf=chat=>{
+  const own=bills.filter(b=>b.name===chat.name).slice().reverse(),{groups,sum}=ledgerSum(own),rows=[],merges=[],T=g=>g.bills.some(b=>b.thb);
+  const put=(r,c,v,st,span=1)=>{(rows[r]||=[])[c]={v,s:st};if(span>1){merges.push([r,c,r,c+span-1]);for(let i=1;i<span;i++)rows[r][c+i]={v:'',s:st}}};
+  let c0=1;const starts=groups.map(g=>{const at_=c0;c0+=T(g)?4:2;return at_}),W=Math.max(c0,3);
+  put(0,0,chat.name+' · '+channelNames[chat.channel]+' · '+dmy(demoDay),S({bold:1,size:14,color:XL.navy,grid:false}));
+  const hd=S({bold:1,fill:'262626',color:'FFFFFF',align:'center'}),mn=S({bold:1,fill:'E0E0E0',align:'center'});
+  put(2,0,'ລຳດັບ',hd);put(3,0,'',hd);merges.push([2,0,3,0]);
+  groups.forEach((g,i)=>{const n=T(g)?4:2;put(2,starts[i],(g.draw.custom?g.draw.name+' '+g.draw.time:(g.draw.time||g.draw.name))+' · '+(g.draw.result||'ລໍຜົນ'),hd,n);['ຊື້','ຖືກ',...(T(g)?['ຊື້ ບາດ','ຖືກ ບາດ']:[])].forEach((h,k)=>put(3,starts[i]+k,h,mn))});
+  const max=Math.max(1,...groups.map(g=>g.bills.length));let r=4;
+  for(let i=0;i<max;i++,r++){const z=i%2?'F7F7F7':'FFFFFF';put(r,0,i+1,S({fill:z,align:'center'}));groups.forEach((g,gi)=>{const b=g.bills[i],x=starts[gi]+(b?.thb?2:0);for(let k=0;k<(T(g)?4:2);k++)put(r,starts[gi]+k,'',S({fill:z}));if(!b)return;const f=b.thb?B:K,pz=shownPrize(b,g.summary);put(r,x,b.setTotal??b.total,S({fill:b.setTotal!=null?'F4B183':z,fmt:f}));if(g.draw.result)put(r,x+1,pz||'',S(pz?{fill:'B7E1A1',color:'1E5A0E',bold:1,fmt:f}:{fill:z,fmt:f}))})}
+  footRows(groups).forEach((row,ri,all)=>{const e={top:ri===0,bottom:ri===all.length-1},fl=XL[row.k];put(r,0,row.label,S({bold:1,fill:fl,...e}));groups.forEach((g,gi)=>[false,...(T(g)?[true]:[])].forEach((t,h)=>{const[a,b]=row.cells(g,t),f=t?B:K;put(r,starts[gi]+h*2,a,S({bold:1,fill:fl,fmt:f,...e}));put(r,starts[gi]+h*2+1,b,S({bold:1,fill:fl,fmt:f,color:row.red?XL.red:undefined,...e}))}));r++});
+  // ສະຫຼຸບ: columns A (label), B ກີບ, C ບາດ, as the Mac's
+  r+=2;const Sm=sumRows(groups,sum),N=Sm.net;
+  put(r++,0,Sm.title,S({bold:1,size:13,fill:XL.navy,color:'FFFFFF',align:'center',top:1}),3);
+  put(r,0,'',S({fill:XL.head,bottom:1}));put(r,1,'ກີບ',S({bold:1,fill:XL.kip,align:'center',bottom:1}));put(r++,2,'ບາດ',S({bold:1,fill:XL.thb,align:'center',bottom:1}));
+  for(const[l,k,kv,bv,o]of Sm.rows){const e={bold:o.bold,bottom:o.last};put(r,0,l,S({fill:XL[k],...e}));put(r,1,kv,S({fill:XL[k],fmt:SK,align:'right',color:o.red?XL.red:undefined,...e}));put(r++,2,bv,S({fill:XL[k],fmt:SB,align:'right',color:o.red?XL.red:undefined,...e}))}
+  r++;const tone=v=>{const t=N.tone(v);return t==='plus'?{fill:XL.plus,color:'FFFFFF'}:t==='minus'?{fill:XL.minus,color:'000000'}:{fill:XL.pl}},big={bold:1,size:13,top:1,bottom:1};
+  put(r,0,N.label,S({...big,...tone(N.mixed?0:N.k+N.b)}));put(r,1,N.k,S({...big,...tone(N.k),fmt:N.mixed?NK:AK,align:'right'}));put(r++,2,N.b,S({...big,...tone(N.b),fmt:N.mixed?NB:AB,align:'right'}));
+  // the bills as written, so nothing on the phone is lost
+  r+=2;put(r++,0,'ບິນຕົ້ນສະບັບ',S({bold:1,size:13,color:XL.navy,grid:false}));['ລຳດັບ','ງວດ','ບິນ','ເວລາ'].forEach((h,k)=>put(r,k,h,S({bold:1,fill:XL.kip,align:'center'})));r++;
+  for(const g of groups)g.bills.forEach((b,i)=>{put(r,0,i+1,S({align:'center'}));put(r,1,g.draw.name+' '+(g.draw.time||''),S({}));put(r,2,b.text,S({align:'left'}));put(r++,3,b.time||'',S({align:'center'}))});
+  return {rows,merges,W}};
+ const ref=(r,c)=>(c<26?'':String.fromCharCode(64+Math.floor(c/26)))+String.fromCharCode(65+c%26)+(r+1);
+ const chats=customers.filter(c=>selected==='all'||c.name===selected),sheets=chats.map(sheetOf),ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships',header='<?xml version="1.0" encoding="UTF-8"?>';
+ const sheetXml=sh=>header+'<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="20"/><cols><col min="1" max="1" width="20" customWidth="1"/><col min="2" max="'+Math.max(sh.W,4)+'" width="15" customWidth="1"/></cols><sheetData>'+sh.rows.map((row,r)=>row?'<row r="'+(r+1)+'">'+row.map((x,c)=>!x?'':typeof x.v==='number'?'<c r="'+ref(r,c)+'" s="'+x.s+'"><v>'+x.v+'</v></c>':'<c r="'+ref(r,c)+'" s="'+x.s+'" t="inlineStr"><is><t xml:space="preserve">'+xml(x.v)+'</t></is></c>').join('')+'</row>':'').join('')+'</sheetData>'+(sh.merges.length?'<mergeCells count="'+sh.merges.length+'">'+sh.merges.map(([a,b,c,d])=>'<mergeCell ref="'+ref(a,b)+':'+ref(c,d)+'"/>').join('')+'</mergeCells>':'')+'</worksheet>';
+ const body=sheets.map(sheetXml);// styles last: every S() above has been asked
  const files={
   '[Content_Types].xml':header+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+chats.map((_,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('')+'</Types>',
   '_rels/.rels':header+'<Relationships xmlns="'+pkg+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-  'xl/workbook.xml':header+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+chats.map((c,i)=>'<sheet name="'+xml(c.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+  'xl/workbook.xml':header+'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets>'+chats.map((c,i)=>'<sheet name="'+xml(c.name.replace(/[\\/?*[\]:]/g,' ').slice(0,31))+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
   'xl/_rels/workbook.xml.rels':header+'<Relationships xmlns="'+pkg+'">'+chats.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join('')+'<Relationship Id="rIdStyles" Type="'+rel+'/styles" Target="styles.xml"/></Relationships>',
-  'xl/styles.xml':header+'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="12"/><name val="Arial"/></font><font><b/><color rgb="FFF5F5F5"/><sz val="12"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF262626"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFill="1" applyFont="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+  'xl/styles.xml':header+'<styleSheet xmlns="'+ns+'">'+(fmts.length?'<numFmts count="'+fmts.length+'">'+fmts.map((f,i)=>'<numFmt numFmtId="'+(164+i)+'" formatCode="'+xml(f)+'"/>').join('')+'</numFmts>':'')+'<fonts count="'+fonts.length+'">'+fonts.join('')+'</fonts><fills count="'+fills.length+'">'+fills.join('')+'</fills><borders count="'+borders.length+'">'+borders.join('')+'</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
  };
- chats.forEach((chat,i)=>{const rows=sheetRows(chat);files['xl/worksheets/sheet'+(i+1)+'.xml']=header+'<worksheet xmlns="'+ns+'"><cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="7" width="20" customWidth="1"/><col min="8" max="8" width="45" customWidth="1"/><col min="9" max="9" width="15" customWidth="1"/></cols><sheetData>'+rows.map((row,r)=>'<row r="'+(r+1)+'">'+row.map((v,c)=>{const ref=String.fromCharCode(65+c)+(r+1),style=r===0||r===2||row[0]==='ສະຫຼຸບຍອດ'?1:typeof v==='number'?2:0;return typeof v==='number'?'<c r="'+ref+'" s="'+style+'"><v>'+v+'</v></c>':'<c r="'+ref+'" s="'+style+'" t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>'}).join('')+'</row>').join('')+'</sheetData></worksheet>'});
+ body.forEach((x,i)=>files['xl/worksheets/sheet'+(i+1)+'.xml']=x);
  return zipStored(files);
 }
 // downloads: Excel, the table as a picture (JPG), the same picture in a PDF page, or all three in one zip
@@ -3395,10 +3451,10 @@ function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows
  const h=t.tHead||t.createTHead(),top=h.insertRow(0);top.innerHTML='<th class="xl"></th>'+Array.from({length:cols},(_,i)=>'<th class="xl">'+(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i))+'</th>').join('')}
 // the picture is taken with the table scrolled to its start (frozen cells would be drawn out of place)
 function tableJpeg(){const L=$('ledger'),sx=L.scrollLeft,sy=L.scrollTop;L.scrollLeft=0;L.scrollTop=0;const p=tableJpeg0();L.scrollLeft=sx;L.scrollTop=sy;return p}
-function tableJpeg0(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const R=t.getBoundingClientRect(),pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(R.width+pad*2)*k;c.height=(R.height+top+pad)*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
- g.fillStyle='#0d0d0d';g.font='700 16px "Noto Sans Lao",sans-serif';g.textBaseline='middle';g.fillText((customers[0]?.name||'')+' · '+demoDay,pad,top/2);
+function tableJpeg0(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const t2=$('ledgerSummary').querySelector('table'),R=t.getBoundingClientRect(),R2=t2?.getBoundingClientRect(),gap=24,pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(Math.max(R.width,R2?.width||0)+pad*2)*k;c.height=(R.height+top+pad+(R2?R2.height+gap:0))*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+ g.fillStyle='#0d0d0d';g.font='700 16px "Noto Sans Lao",sans-serif';g.textBaseline='middle';g.fillText(($('ledgerCustomer').value==='all'?(customers[0]?.name||''):$('ledgerCustomer').value)+' · '+dmy(demoDay),pad,top/2);
  const clear=v=>!v||v==='transparent'||/rgba\(.*,\s*0\)$/.test(v);
- for(const cell of t.querySelectorAll('th,td')){const r=cell.getBoundingClientRect(),x=r.left-R.left+pad,y=r.top-R.top+top,cs=getComputedStyle(cell);let bg=cs.backgroundColor;if(clear(bg))bg=getComputedStyle(cell.parentElement).backgroundColor;if(clear(bg))bg='#fff';g.fillStyle=bg;g.fillRect(x,y,r.width,r.height);g.strokeStyle='#dcdcdc';g.lineWidth=1;g.strokeRect(x+.5,y+.5,r.width-1,r.height-1);
+ for(const[tb,TR,dy]of[[t,R,top],...(t2?[[t2,R2,top+R.height+gap]]:[])])for(const cell of tb.querySelectorAll('th,td')){const r=cell.getBoundingClientRect(),x=r.left-TR.left+pad,y=r.top-TR.top+dy,cs=getComputedStyle(cell);let bg=cs.backgroundColor;if(clear(bg))bg=getComputedStyle(cell.parentElement).backgroundColor;if(clear(bg))bg='#fff';g.fillStyle=bg;g.fillRect(x,y,r.width,r.height);g.strokeStyle='#dcdcdc';g.lineWidth=1;g.strokeRect(x+.5,y+.5,r.width-1,r.height-1);
   const inp=cell.querySelector('input'),lines=(inp?inp.value:cell.innerText).split('\n').map(l=>l.trim()).filter(Boolean);g.fillStyle=cs.color;g.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const al=cs.textAlign==='right'||cs.textAlign==='end'?'right':cs.textAlign==='center'?'center':'left';g.textAlign=al;const lh=parseFloat(cs.fontSize)*1.35,tx=al==='right'?x+r.width-8:al==='center'?x+r.width/2:x+8;
   lines.forEach((l,i)=>g.fillText(l,tx,y+r.height/2+(i-(lines.length-1)/2)*lh))}
  g.textAlign='left';return new Promise(res=>c.toBlob(b=>res(b&&{blob:b,w:c.width,h:c.height}),'image/jpeg',.92))}
