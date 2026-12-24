@@ -428,6 +428,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .chatInfo{display:block;margin-top:8px;font-size:13px;color:#cfcfcf}.chatInfo div{display:flex;gap:8px}.chatInfo>div>span{color:#999;flex:none;min-width:72px}.chatInfo b{font-weight:600;color:#e8e8e8;overflow-wrap:anywhere}
 .sellFlags,.chatInfo b:has(.flagIcon){display:inline-flex;gap:5px;align-items:center;vertical-align:middle}.sellFlags .flagIcon{width:22px;height:15px}
 .chatMeta>div:has(#chatName){display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:4px}.chatMeta #chatName{margin:0}.chatMeta #chatInfo{flex-basis:100%;margin-top:2px;font-size:14px}
+/* the lines to confirm sit beside the photo on every screen (24/12): the photo stays in view while each line is checked */
+.photoCheck:not(.noPhoto) .pcBody{grid-template-columns:minmax(0,44fr) minmax(0,56fr);gap:10px;align-items:start}
+.photoCheck:not(.noPhoto) .pcPhoto{position:sticky;top:0;max-height:calc(92dvh - 120px)}
+.photoCheck:not(.noPhoto) .pcPhoto.tall:not(.zoom) img{max-height:calc(92dvh - 120px)}
+@media(max-width:760px){.photoCheck{padding:12px}.photoCheck:not(.noPhoto) #pcLines .pcLine{grid-template-columns:minmax(0,1fr) 34px;padding:6px;gap:4px}.photoCheck:not(.noPhoto) .pcNo{display:none}.photoCheck:not(.noPhoto) .pcLine input{font-size:15px;padding:7px 8px}.photoCheck:not(.noPhoto) .pcSeen{width:34px;height:34px}.photoCheck:not(.noPhoto) .pcLine small{font-size:11.5px}}
 </style>
 </head>
 <body>
