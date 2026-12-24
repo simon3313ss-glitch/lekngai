@@ -2,7 +2,7 @@
 <html lang="lo">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#0b0b0a">
+<meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ເລກງ່າຍ · ຕົວຢ່າງແອັບ</title>
 <meta name="claude:search" content="ແອັບຕົວຢ່າງໄລ່ບິນຫວຍໃນໂທລະສັບ: ອ່ານບິນຈາກແຊັດ, ໄລ່ຍອດ, ຕັ້ງອັດຕາຈ່າຍ ແລະ ງວດ, ລົງຕາຕະລາງແບບ Excel. A dark phone app mock-up with a lime accent for working out lottery bills, with sample data.">
@@ -143,6 +143,30 @@ h2,.inboxHeading h2{font-size:18px}
 .form .drawSet label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;font-size:14px}
 .drawSet input[type=checkbox]{width:18px;height:18px;accent-color:var(--lime)}
 .form .drawSet input[type=time]{padding:8px 10px}.form .drawSet input:disabled{opacity:.35}
+
+/* ດີຊາຍແບບເຄື່ອງຄິດເລກ iPhone (24/12): ພື້ນດຳ, ປຸ່ມກົມເທົາ, ສີສົ້ມເປັນສີຫຼັກ, ຕົວເລກໃຫຍ່ບາງ */
+:root{--ink:#fff;--muted:#8e8e93;--bg:#000;--paper:#1c1c1e;--card2:#333;--green:#ff9f0a;--lime:#ff9f0a;--onlime:#fff;--line:#2c2c2e;--red:#ff453a;--amber:#ffd60a;--keylight:#a5a5a5;background:#000;font-family:-apple-system,"SF Pro Display","Helvetica Neue","Noto Sans Lao","Lao Sangam MN",sans-serif}
+body{background:#000}
+.mark{box-shadow:none;border-radius:50%}
+.hero{background:#1c1c1e;color:#fff;border-radius:26px}
+.heroLabel,.hero p,.amount small{color:#a5a5a5}
+.hero .primary{background:var(--lime);color:#fff}
+.amount{font-weight:300;letter-spacing:-1px}
+.pill,.channel,.chatTotals{background:#ff9f0a1f;color:var(--lime)}
+.resultbox,.detailbox{background:#ff9f0a14;border-color:#ff9f0a33}
+.chatbubble.out{background:#3a2a10}
+.chatBill.done{background:#2a1d08;border-color:var(--lime)}
+.inboxOverview,.ledgerIdentity{background:#1c1c1e}
+.pcLine.seen{background:#ff9f0a0d}
+.ledgerChat.selected,.ledgerAll.selected{background:#ff9f0a14}
+.primary,.secondary,.chip,.iconBtn,.dlRow button,.bottom button{border-radius:999px}
+.secondary,.chip,.iconBtn,.dlRow button:not(.primary){background:#333;border-color:#333;color:#fff}
+.dlRow button.primary,.chip.active,.iconBtn.on{background:var(--lime);border-color:var(--lime);color:#fff}
+.secondary:active,.chip:active,.iconBtn:active,.dlRow button:not(.primary):active{background:#737373}
+.primary:active{background:#fcc78d}
+.card,.stat,.plan{background:#1c1c1e;border-color:#1c1c1e}
+.form input,.form textarea,.form select{background:#000;border-color:#333;color:#fff}
+.bottom{background:#1c1c1ee6;border-color:#2c2c2e}
 </style>
 </head>
 <body>
