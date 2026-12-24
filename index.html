@@ -203,6 +203,24 @@ body{background:#000;min-height:100dvh}
 /* ອ່ານງ່າຍ (24/12): ໂຕໜັງສືເທິງສີສົ້ມເປັນສີເຂັ້ມ, ໂຕໜັງສືຊ່ວຍ ແລະ placeholder ແຈ້ງຂຶ້ນ */
 .form input::placeholder,.form textarea::placeholder,input::placeholder,textarea::placeholder{color:#98989d;opacity:1}
 .primary,.primary .icon{color:var(--onlime)}
+
+/* ແຍກສີຕາມຖັນ (24/12): ສີສົ້ມເປັນຫຼັກ; ລຳດັບ ສີນ້ຳຕານສົ້ມເຂັ້ມ, ງວດສະລັບສົ້ມເຂັ້ມ/ອ່ອນ, ລາຍການ/ກີບ/ບາດ ຄົນລະສີ */
+#ledger thead th.cOrd{background:#7c2d12;color:#fff}
+#ledger tbody td.cOrd{background:#fdebd8;color:#5a1f08;font-weight:700}
+#ledger tfoot td.cOrd{background:#f6c9a0!important;color:#5a1f08}
+#ledger thead tr:nth-child(2) th.gA{background:#f28c28;color:#2b1300}
+#ledger thead tr:nth-child(2) th.gB{background:#fcc58a;color:#2b1300}
+#ledger thead tr:nth-child(3) th.gA{background:#f9c28a;color:#3d1c00}
+#ledger thead tr:nth-child(3) th.gB{background:#fde3c6;color:#3d1c00}
+#ledger tbody td.gA:not(.won):not(.edited){background:#fff3e6}
+#ledger .gStart{border-left:2px solid #d9781f}
+#ledgerSummary thead tr:nth-child(2) th:nth-child(2){background:#7c2d12;color:#fff}
+#ledgerSummary thead tr:nth-child(2) th:nth-child(3){background:#f28c28;color:#2b1300}
+#ledgerSummary thead tr:nth-child(2) th:nth-child(4){background:#f5c542;color:#2b1d00}
+#ledgerSummary tbody td:nth-child(2){color:#5a1f08;font-weight:700}
+#ledgerSummary tbody td:nth-child(3){color:#9a3412;border-left:2px solid #d9781f}
+#ledgerSummary tbody td:nth-child(4){color:#614600;border-left:2px solid #d4a514}
+#ledgerSummary tbody tr:last-child td:nth-child(n+2){color:#3a1a00}
 </style>
 </head>
 <body>
@@ -3128,9 +3146,14 @@ function buildLedgerWorkbook(selected){
 const fileBase=()=>{const v=$('ledgerCustomer').value;return 'ສະຫຼຸບ-'+(v==='all'?(customers[0]?.name||'ທຸກແຊັດ'):v)+'-'+demoDay};
 function saveBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 // paint the table as it is on screen, cell by cell (no library; text, colours and borders from the page)
+// colour by column: each cell gets its first column (rowspan/colspan counted); the main table's draws come from its first header row
+function xlCols(t){const taken=[];[...t.rows].forEach((r,ri)=>{let c=0;[...r.cells].forEach(cell=>{while(taken[ri]?.[c])c++;cell.dataset.col=c;for(let y=0;y<cell.rowSpan;y++)for(let x=0;x<cell.colSpan;x++)(taken[ri+y]=taken[ri+y]||[])[c+x]=1;c+=cell.colSpan})});
+ if(t.closest('#ledger')){const head=t.tHead?.rows[0];if(!head)return;const starts=[...head.cells].slice(2).map(c=>+c.dataset.col);
+  for(const cell of t.querySelectorAll('[data-col]')){const c=+cell.dataset.col;if(c===1){cell.classList.add('cOrd');continue}let g=-1;starts.forEach((s0,i)=>{if(c>=s0)g=i});if(g<0)continue;cell.classList.add(g%2?'gB':'gA');if(starts.includes(c))cell.classList.add('gStart')}}}
 // Excel's frame: a grey A B C row on top and a row number before every row
 function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows=[...t.rows],cols=Math.max(...rows.filter(r=>r.parentElement.tagName!=='THEAD').map(r=>[...r.cells].reduce((n,c)=>n+c.colSpan,0)),1);
  rows.forEach((r,i)=>{const c=document.createElement(r.parentElement.tagName==='THEAD'?'th':'td');c.className='xl';c.textContent=i+1;r.prepend(c)});
+ xlCols(t);
  const h=t.tHead||t.createTHead(),top=h.insertRow(0);top.innerHTML='<th class="xl"></th>'+Array.from({length:cols},(_,i)=>'<th class="xl">'+(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i))+'</th>').join('')}
 function tableJpeg(){const t=$('ledger').querySelector('table');if(!t)return Promise.resolve(null);const R=t.getBoundingClientRect(),pad=16,top=44,k=2,c=document.createElement('canvas');c.width=(R.width+pad*2)*k;c.height=(R.height+top+pad)*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
  g.fillStyle='#1d2b22';g.font='700 16px "Noto Sans Lao",sans-serif';g.textBaseline='middle';g.fillText((customers[0]?.name||'')+' · '+demoDay,pad,top/2);
