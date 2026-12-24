@@ -476,9 +476,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledger .ledger tbody td:not(.xl):not(.cOrd),#ledger .ledger tfoot td:not(.xl):not(.cOrd),#ledger .ledger th.minor{width:64px;min-width:64px;max-width:64px}
 #ledger .ledger tbody td,#ledger .ledger tfoot td{height:34px;padding-top:4px;padding-bottom:4px}
 #ledger .ledger tbody td button{min-height:0!important;height:auto;padding:0}
-#ledgerSummary .ledger{table-layout:fixed;width:100%}
-#ledgerSummary .ledger thead tr:first-child th.xl{width:8%}#ledgerSummary .ledger thead tr:first-child th:nth-child(2){width:30%}#ledgerSummary .ledger thead tr:first-child th:nth-child(n+3){width:31%}
-#ledgerSummary .ledger td{height:34px;padding:4px 6px;white-space:normal;font-size:13px;line-height:1.35}
+/* ສະຫຼຸບ as wide as its words (ຜູ້ໃຊ້ 24/12): ກີບ and ບາດ one width, the label only as wide as its longest word, wrapping on a narrow phone */
+#ledgerSummary .ledger{table-layout:auto;width:max-content!important;max-width:100%}
+#ledgerSummary .ledger td{height:34px;padding:4px 8px;font-size:13px;line-height:1.35}
+#ledgerSummary .ledger td:nth-child(2){white-space:normal}#ledgerSummary .ledger :is(td,th):nth-child(n+3):not(.xl){width:112px;min-width:112px;white-space:nowrap}
 </style>
 </head>
 <body>
