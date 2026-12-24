@@ -395,6 +395,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 /* ກົດຫົວງວດໃນຕາຕະລາງ ເພື່ອກອກຜົນ (24/12) */
 #ledger th.resHead{cursor:pointer}#ledger th.resHead:active{filter:brightness(1.15)}
 #resDlg .fieldrow{margin-bottom:10px}#resDlgPartB[hidden]{display:none}#resDlg .fieldrow:has(>#resDlgPartB[hidden]){grid-template-columns:1fr}
+
+/* ໄລ່ຮູບບິນ: ກຳລັງອ່ານ (24/12); ບິນຕົວຢ່າງ ເອົາອອກ */
+.pcBusy{margin:6px 0 12px;padding:16px;border-radius:14px;background:#0d0d0d;border:1px solid #3a3a3a;color:var(--muted);line-height:1.6}
+.pcBusy.wait::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:2px solid var(--lime);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sampleChoices,#sample{display:none!important}
 </style>
 </head>
 <body>
@@ -3470,7 +3476,21 @@ $('photoDemo').onclick=()=>{let c=customers[0];if(!c){c={name:'ລູກຄ້�
  const id='photoDemo'+Date.now();chatExamples.push({id,name:c.name,kind:'photo',draw:'ລາວ',text:PHOTO_DEMO.read,time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),file:{name:'ບິນ.jpg',type:'image/svg+xml',url:photoDemoUrl(),w:420,h:440},boxes:PHOTO_DEMO.boxes});
  showChatDemo(c.name);openPhotoCheck(id);toast('ແຖວທີ 4 ລະບົບອ່ານ 87 ເປັນ 8l · ແກ້ເປັນ 87 ແລ້ວກົດຖືກແລ້ວ')};
 $('billPhotoBtn').onclick=()=>$('billPhoto').click();
-$('billPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;openPhotoCheck({id:'billPhoto',calc:true,name:'',kind:'photo',draw:$('draw').value,text:$('billText').value||'',file:{name:f.name,type:f.type,url:URL.createObjectURL(f)}});toast('ຕົວຢ່າງ: ຍັງອ່ານຮູບຈິງບໍ່ໄດ້ · ພິມແຕ່ລະແຖວຕາມຮູບ')};
+// ໄລ່ຮູບບິນ: the photo goes to the reader (app/server/read-bill), its lines come back one row per bill line, next to that part of the photo, for the person to check
+const READER_URL='';// the deployed function's URL, e.g. https://<project>.supabase.co/functions/v1/read-bill
+const shrink=f=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok({data:c.toDataURL('image/jpeg',.85).split(',')[1],w:c.width,h:c.height})};img.onerror=no;img.src=URL.createObjectURL(f)});
+const pcBusy=(t,wait)=>{$('pcLines').innerHTML='<p class="pcBusy'+(wait?' wait':'')+'">'+esc(t)+'</p>';$('pcTotal').textContent='';$('pcSeenCount').textContent='';$('pcOk').disabled=true};
+$('billPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
+ const m={id:'billPhoto',calc:true,name:'',kind:'photo',draw:$('draw').value,text:'',file:{name:f.name,type:f.type,url:URL.createObjectURL(f)}};openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);
+ const still=()=>pcMsg===m&&$('photoCheck').open;
+ try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;
+  if(!READER_URL){if(still())pcBusy('ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນອ່ານຮູບ (ເຊີບເວີ) · ເຊື່ອມແລ້ວ ລະບົບຈະອ່ານບິນໃຫ້ເອງ');return}
+  const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});
+  const j=await r.json().catch(()=>({}));if(!still())return;
+  if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
+  m.text=j.lines.map(l=>String(l.text||'')).join('\n');m.boxes=j.lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
+  $('pcPhoto').classList.add('small');$('pcLines').innerHTML=m.text.split('\n').map((t,i)=>pcRow(t,i,m)).join('');pcRead()}
+ catch(_){if(still())pcBusy('ເຊື່ອມບ່ອນອ່ານຮູບບໍ່ໄດ້ · ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່')}};
 // ອ່ານຮູບບິນ in the calculator (every plan): the checked lines go into the bill box. Demo: always the sample photo
 $('photoCalc').onclick=()=>{openPhotoCheck({id:'photoCalc',calc:true,name:'',kind:'photo',draw:draws.some(d=>d.name==='ລາວ')?'ລາວ':draws[0].name,text:PHOTO_DEMO.read,file:{name:'ບິນ.jpg',type:'image/svg+xml',url:photoDemoUrl(),w:420,h:440},boxes:PHOTO_DEMO.boxes});toast('ແຖວທີ 4 ລະບົບອ່ານ 87 ເປັນ 8l · ແກ້ເປັນ 87 ແລ້ວກົດຖືກແລ້ວ')};
 $('backChat').onclick=()=>{$('inboxTools').hidden=false;$('chatList').style.display='block';$('chatDetail').classList.remove('active');renderChatList()};
