@@ -321,6 +321,12 @@ body.tableFull #ledger{max-height:calc(100dvh - 150px)}
 .dragH:active,.drawSet.dragging .dragH{cursor:grabbing;color:var(--lime)}
 .dragH.off{cursor:default}
 .drawSet.dragging{background:#f2b84b1a;border-radius:12px;box-shadow:0 0 0 1px var(--lime) inset}
+
+/* ລາກ: ແຖວເລື່ອນຕາມນິ້ວ; ລົບ: ກົດສອງເທື່ອ (24/12) */
+.drawSet{transition:transform .15s ease}.drawSet.dragging{transition:none;position:relative;z-index:3}
+.drawSet .drawDel.sure{width:auto;min-width:32px;padding:0 6px;background:#ff9a8a;color:#07161b;font-weight:700;font-size:12px}
+.drawSettings,#drawSettings{-webkit-user-select:none;user-select:none}
+.dragH{-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -3447,14 +3453,18 @@ $('drawSettings').onchange=e=>{const on=e.target.dataset.drawOn,tm=e.target.data
 // ລົບງວດ: takes a draw out of use (an added draw goes for good); a draw with bills, or the last one, stays
 $('drawSettings').addEventListener('click',e=>{const b=e.target.closest('[data-draw-del]');if(!b)return;const n=b.dataset.drawDel,i=draws.findIndex(d=>d.name===n);if(i<0)return;
  if(bills.some(x=>x.draw===n))return toast('ງວດນີ້ມີບິນແລ້ວ · ລົບບໍ່ໄດ້');if(draws.length===1)return toast('ຕ້ອງມີຢ່າງໜ້ອຍ 1 ງວດ');
- if(!confirm('ລົບງວດ '+n+' ອອກ?'+(draws[i].custom?' (ງວດທີ່ເພີ່ມເອງ ຈະຫາຍໄປເລີຍ)':'')))return;draws.splice(i,1);renderCalcSettings();renderDrawSelects();renderDraws();renderLedger();resetCalc();saveApp();toast('ລົບງວດ '+n+' ແລ້ວ')});
+ if(!b.classList.contains('sure')){$('drawSettings').querySelectorAll('.drawDel.sure').forEach(x=>{x.classList.remove('sure');x.innerHTML=x._ic});b._ic=b.innerHTML;b.classList.add('sure');b.textContent='ລົບ?';toast('ກົດ ລົບ? ອີກເທື່ອ ເພື່ອລົບງວດ '+n+(draws[i].custom?' (ງວດທີ່ເພີ່ມເອງ ຈະຫາຍໄປເລີຍ)':''));clearTimeout(b._t);b._t=setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.innerHTML=b._ic}},6000);return}draws.splice(i,1);renderCalcSettings();renderDrawSelects();renderDraws();renderLedger();resetCalc();saveApp();toast('ລົບງວດ '+n+' ແລ້ວ')});
 // drag a ticked draw by its handle (or ↑ ↓ on it) to set the order used in every draw list and the table
 function setDrawOrder(names){draws.sort((x,y)=>names.indexOf(x.name)-names.indexOf(y.name));renderCalcSettings();renderDrawSelects();renderDraws();renderLedger();resetCalc();saveApp()}
 const onRows=()=>[...$('drawSettings').querySelectorAll('.drawSet.on')];
-$('drawSettings').addEventListener('pointerdown',e=>{const h=e.target.closest('.dragH:not(.off)');if(!h||e.button>0)return;e.preventDefault();const row=h.closest('.drawSet');row.classList.add('dragging');
- // moves are followed on the whole page: moving the row in the list would drop a pointer capture on the handle
- const move=ev=>{ev.preventDefault();const rows=onRows().filter(r=>r!==row),after=rows.find(r=>{const b=r.getBoundingClientRect();return ev.clientY<b.top+b.height/2});if(after){if(row.nextElementSibling!==after)after.before(row)}else{const last=rows.at(-1);if(last&&last.nextElementSibling!==row)last.after(row)}};
- const up=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);row.classList.remove('dragging');setDrawOrder(onRows().map(r=>r.dataset.set));$('drawSettings').querySelector('.drawSet[data-set="'+CSS.escape(row.dataset.set)+'"] .dragH')?.focus({preventScroll:true})};
+$('drawSettings').addEventListener('pointerdown',e=>{const h=e.target.closest('.dragH:not(.off)');if(!h||e.button>0)return;e.preventDefault();
+ // the row slides with the finger and the others make room; nothing is moved in the page until the finger lifts (moving it would stop the touch on iPhone)
+ const rows=onRows(),row=h.closest('.drawSet'),from=rows.indexOf(row),mids=rows.map(r=>{const b=r.getBoundingClientRect();return b.top+b.height/2}),hgt=row.getBoundingClientRect().height+1,y0=e.clientY;let to=from;
+ row.classList.add('dragging');try{h.setPointerCapture(e.pointerId)}catch(_){}
+ const move=ev=>{if(ev.pointerId!==e.pointerId)return;ev.preventDefault();const dy=ev.clientY-y0,c=mids[from]+dy;to=from;for(let i=0;i<rows.length;i++){if(i<from&&c<mids[i])to=Math.min(to,i);if(i>from&&c>mids[i])to=Math.max(to,i)}
+  row.style.transform='translateY('+dy+'px)';rows.forEach((r,i)=>{if(r!==row)r.style.transform=from<to&&i>from&&i<=to?'translateY(-'+hgt+'px)':from>to&&i<from&&i>=to?'translateY('+hgt+'px)':''})};
+ const up=ev=>{if(ev&&ev.pointerId!==e.pointerId)return;window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);rows.forEach(r=>r.style.transform='');row.classList.remove('dragging');
+  const names=rows.map(r=>r.dataset.set),[n]=names.splice(from,1);names.splice(to,0,n);if(to!==from)setDrawOrder(names);$('drawSettings').querySelector('.drawSet[data-set="'+CSS.escape(n)+'"] .dragH')?.focus({preventScroll:true})};
  window.addEventListener('pointermove',move,{passive:false});window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)});
 $('drawSettings').addEventListener('keydown',e=>{const h=e.target.closest('.dragH:not(.off)');if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const names=onRows().map(r=>r.dataset.set),n=h.closest('.drawSet').dataset.set,i=names.indexOf(n),j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=names.length)return;names.splice(i,1);names.splice(j,0,n);setDrawOrder(names);$('drawSettings').querySelector('.drawSet[data-set="'+CSS.escape(n)+'"] .dragH')?.focus()});
 // add a number or group to work out bills for: Free keeps one, Pro any number
