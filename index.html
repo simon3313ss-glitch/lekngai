@@ -401,6 +401,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .pcBusy.wait::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:2px solid var(--lime);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #sampleChoices,#sample{display:none!important}
+#addChat{display:none!important}
 </style>
 </head>
 <body>
@@ -3443,7 +3444,7 @@ function renderChatList(){renderPendingBills();applyFreeLock();
   const locked=freeChat!==null&&c.name!==freeChat;
   if(locked)return '<button class="row inboxRow lockedRow" data-customer="'+esc(c.name)+'"><div class="customerAvatar '+c.color+'">'+esc(c.name[0])+'</div><div class="rowinfo"><strong>'+esc(c.name)+' '+channelBadge(c.channel)+'</strong><small>ໄລ່ໄດ້ແຕ່ '+esc(freeChat)+'</small></div><div class="right"><span class="pill">'+icon('lock')+'</span></div></button>';
   return '<button class="row inboxRow" data-customer="'+esc(c.name)+'"><div class="customerAvatar '+c.color+'">'+esc(c.name[0])+'</div><div class="rowinfo"><strong>'+esc(c.name)+' '+channelBadge(c.channel)+'</strong><small>'+esc(last?.text?.replace(/\n/g,' ')||c.phone||(c.group?'ກຸ່ມ':''))+'</small></div><div class="right"><small>'+esc(last?.time||'')+'</small><br><span class="pill '+(waiting?'wait':'')+'">'+(waiting?waiting+' ບິນ':icon('check'))+'</span></div></button>';
- }).join('')||'<p class="empty">'+(customers.length?'ບໍ່ພົບແຊັດ':'ຍັງບໍ່ມີລູກຄ້າ · ເຊື່ອມ WhatsApp ຂອງທ່ານແລ້ວ ແຊັດທີ່ທ່ານເພີ່ມຈະຂຶ້ນຢູ່ນີ້. ກົດ "+ ເພີ່ມເບີ / ກຸ່ມ" ເພື່ອເລີ່ມ')+'</p>';
+ }).join('')||'<p class="empty">'+(customers.length?'ບໍ່ພົບແຊັດ':'ຍັງບໍ່ມີລູກຄ້າ · ເຊື່ອມ WhatsApp ຂອງທ່ານແລ້ວ ແຊັດລູກຄ້າຈະຂຶ້ນຢູ່ນີ້')+'</p>';
 }
 function renderAttachment(file){
  if(!file)return '';
