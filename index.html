@@ -552,7 +552,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 .chatBill{width:fit-content!important;min-width:220px;max-width:min(94%,380px)!important}
 </style>
 <style>/* bright red for every warning and delete (user 25/12); delete buttons without a red border */
-:root{--red:#ff3b30}.unreadHead,.unreadWhy,.uLine small,.error,.chatAct.del,.secondary.danger,#signOut,#clearBillsBtn,.ledger .cellDelWrap .cellDel{color:#ff3b30}.uLine.bad{border-left-color:#ff3b30;background:rgba(255,59,48,.15)}
+:root{--red:#ff3b30}.unreadHead,.unreadWhy,.uLine small,.error,.chatAct.del,.secondary.danger,#signOut,#clearBillsBtn,.ledger .cellDelWrap .cellDel{color:#ff3b30}.uLine.bad{border-left-color:#ff3b30;background:rgba(255,59,48,.15)}.uLine.bad span{color:#ff3b30;font-weight:700}
 .secondary.danger,#clearBillsBtn,.ledger .cellDelWrap .cellDel,[data-unread-del],.chatAct.del{border:0!important}#custDlgOk.danger{background:#ff3b30}#billClear,#billClear .icon,[data-del-bill]{color:#ff3b30!important}#billClear,[data-del-bill]{border:0!important}.drawDel{color:#ff3b30!important;border:0!important;box-shadow:none!important}.drawDel:active{background:#ff3b3026}.drawSet .drawDel.sure{background:#ff3b30!important;color:#fff!important}</style>
 <style>/* chat header (user 25/12): round back, the customer's letter, name + channel, phone, then small chips */
 .chatMeta{display:grid!important;grid-template-columns:40px 46px minmax(0,1fr);align-items:center!important;gap:10px!important;width:100%}
@@ -3712,7 +3712,7 @@ function custFields(p,c){c=c||{};const r={...demoRates,...(c.rates||{})},sells=c
  '<fieldset class="custRates"><legend>ອັດຕາຈ່າຍ (ຕໍ່ 1,000 ກີບ)</legend>'+CUST_RATES.map(k=>'<label>'+esc(CUST_LABEL(k))+'<input data-'+p+'-rate="'+k+'" inputmode="decimal" value="'+esc(r[k]??'')+'" placeholder="—"></label>').join('')+'</fieldset>'+
  '<fieldset class="custSells" data-sells="'+p+'"><legend>ຫວຍທີ່ຂາຍ</legend>'+list.map(n=>sellItem(p,n,sells.includes(n))).join('')+'<div class="sellAdd"><input data-sell-new placeholder="ພິມຊື່ງວດ ເຊັ່ນ ຫວຽດ 9ໂມງ" maxlength="30" aria-label="ຊື່ງວດໃໝ່"><button type="button" class="secondary" data-sell-add>ເພີ່ມ</button></div></fieldset>'}
 // add / remove a name in the box itself; saved with the customer (readFields)
-function sellAdd(f){const i=f.querySelector('[data-sell-new]'),n=i.value.trim().replace(/\s+/g,' ');if(!n)return;const p=f.dataset.sells;if([...f.querySelectorAll('[data-'+p+'-sell]')].some(x=>x.dataset[p+'Sell']===n)){toast('ມີ '+n+' ແລ້ວ');return}f.querySelector('.sellAdd').insertAdjacentHTML('beforebegin',sellItem(p,n,true));i.value='';i.focus()}
+function sellAdd(f){const i=f.querySelector('[data-sell-new]'),n=i.value.trim().replace(/\s+/g,' ');if(!n)return;const p=f.dataset.sells;if(!['add','cd'].includes(p))return;if([...f.querySelectorAll('[data-'+p+'-sell]')].some(x=>x.dataset[p+'Sell']===n)){toast('ມີ '+n+' ແລ້ວ');return}f.querySelector('.sellAdd').insertAdjacentHTML('beforebegin',sellItem(p,n,true));i.value='';i.focus()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sell-add]'),d=e.target.closest('[data-sell-del]');if(a)sellAdd(a.closest('.custSells'));if(d)d.closest('.sellItem').remove()});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-sell-new]')){e.preventDefault();sellAdd(e.target.closest('.custSells'))}});
 function readFields(p){const cm=$(p+'Comm').value.trim().replace(',','.'),rates={},sells=[];
@@ -3832,13 +3832,15 @@ function renderChatList(){renderPendingBills();renderResultAll();applyFreeLock()
   return '<div class="chatItem"><div class="chatActs"><button type="button" class="chatAct" data-ren-customer="'+esc(c.name)+'" aria-label="ແກ້ຊື່ '+esc(c.name)+'">'+icon('edit')+'</button><button type="button" class="chatAct del" data-del-customer="'+esc(c.name)+'" aria-label="ລົບ '+esc(c.name)+'">'+icon('trash')+'</button></div><button class="row inboxRow" data-customer="'+esc(c.name)+'"><div class="customerAvatar '+c.color+'">'+esc(c.name[0])+'</div><div class="rowinfo"><strong>'+esc(c.name)+' '+channelBadge(c.channel)+'</strong>'+(custInfo(c)?'<small class="custInfo">'+custInfo(c)+'</small>':'')+'<small>'+esc(last?.text?.replace(/\n/g,' ')||(custInfo(c)?'':(c.group?'ກຸ່ມ':'')))+'</small></div><div class="right"><small>'+esc(last?.time||'')+'</small>'+(news?'<span class="newCount" aria-label="'+news+' ຂໍ້ຄວາມໃໝ່">'+news+'</span>':'')+(waiting?'<br><span class="pill wait">'+waiting+' ບິນ</span>':'')+'</div></button></div>';
  }).join('')||'<p class="empty">'+(customers.length?'ບໍ່ພົບແຊັດ':'ຍັງບໍ່ມີລູກຄ້າ · ເຊື່ອມ WhatsApp ຂອງທ່ານແລ້ວ ແຊັດລູກຄ້າຈະຂຶ້ນຢູ່ນີ້. ກົດ "+ ເພີ່ມເບີ / ກຸ່ມ" ເພື່ອເລີ່ມ')+'</p>';
 }
+function attachmentUrl(file){const value=String(file?.url||''),type=String(file?.type||'');if(value.startsWith('blob:')){try{if(new URL(value).origin===location.origin)return value}catch(e){}}if(type.startsWith('image/')&&/^data:image\/(?:jpeg|png|webp|gif|svg\+xml)[;,]/i.test(value))return value;return ''}
 function renderAttachment(file){
  if(!file)return '';
- const url=esc(file.url),name=esc(file.name),size=file.size?' · '+(file.size>1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB'):'';
+ const safe=attachmentUrl(file);if(!safe)return '';
+ const url=esc(safe),name=esc(file.name),size=file.size?' · '+(file.size>1048576?(file.size/1048576).toFixed(1)+' MB':Math.max(1,Math.round(file.size/1024))+' KB'):'';
  if(file.type.startsWith('image/'))return '<img src="'+url+'" alt="'+name+'" data-open-img="'+url+'" data-name="'+name+'" tabindex="0" role="button" aria-label="ເປີດຮູບ '+name+'">';
  if(file.type.startsWith('video/'))return '<video controls playsinline preload="metadata" src="'+url+'"></video>';
  if(file.type.startsWith('audio/'))return '<audio controls preload="metadata" src="'+url+'"></audio>';
- return '<div class="fileCard">'+icon('clip')+'<div><strong>'+name+'</strong><small>'+esc((file.name.split('.').pop()||'').toUpperCase())+size+'</small></div><a class="secondary" href="'+url+'" target="_blank" rel="noopener">ເປີດ</a><a class="secondary" href="'+url+'" download="'+name+'">'+icon('download')+'</a></div>';
+ return '<div class="fileCard">'+icon('clip')+'<div><strong>'+name+'</strong><small>'+esc((file.name.split('.').pop()||'').toUpperCase())+size+'</small></div>'+(file.type==='application/pdf'?'<a class="secondary" href="'+url+'" target="_blank" rel="noopener">ເປີດ</a>':'')+'<a class="secondary" href="'+url+'" download="'+name+'">'+icon('download')+'</a></div>';
 }
 // links in a message open like in a chat app
 const linkify=t=>esc(t).replace(/\bhttps?:\/\/[^\s<]+/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u+'</a>');
@@ -3887,7 +3889,7 @@ $('billPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!
 // a photo a customer sent in the chat: read the same way, then it waits in the chat as a photo bill to check (ກວດບິນຮູບ)
 async function readPhoto(m,f,done){openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);
  const still=()=>pcMsg===m&&$('photoCheck').open;
- try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;
+ try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;pcImg.set(m,sm.data);
   if(!READER_URL){if(still())pcBusy('ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນອ່ານຮູບ (ເຊີບເວີ) · ເຊື່ອມແລ້ວ ລະບົບຈະອ່ານບິນໃຫ້ເອງ');return}
   const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});
   const j=await r.json().catch(()=>({}));if(!still())return;
@@ -3981,7 +3983,12 @@ function pcRead(){setTimeout(pcSeenCount);const rows=[...$('pcLines').querySelec
  const other=r.billDraws.filter(d=>d!==drawKey(pcMsg.draw));
  $('pcTotal').innerHTML='ຍອດທີ່ໄລ່ໄດ້: '+money(r.totalBet,r.thb)+(r.errors.length?'<span class="error">ຍັງມີ '+r.errors.length+' ແຖວທີ່ຕ້ອງແກ້</span>':'')+(other.length?'<span class="error">ບິນນີ້ມີງວດອື່ນ: '+esc(other.join(', '))+'</span>':'');
  const unseen=pcMsg.mustCheck&&[...$('pcLines').querySelectorAll('.pcLine')].some(x=>!x.classList.contains('seen'));if(unseen)$('pcTotal').insertAdjacentHTML('beforeend','<span class="error">'+(pcMsg.doubt?.length?'ອ່ານ 2 ເທື່ອບໍ່ຄືກັນ (ແຖວສີສົ້ມ)':'ບິນນີ້ບໍ່ມີລວມ ໃຫ້ກວດ')+' · ທຽບທຸກແຖວກັບຮູບ ແລ້ວກົດ ✓ ທຸກແຖວ</span>');
- $('pcOk').disabled=!!r.errors.length||!r.totalBet||!!other.length||unseen;pcMarks()}
+ $('pcOk').disabled=!!r.errors.length||!r.totalBet||!!other.length||unseen;if(r.errors.length)pcLocate(pcMsg);pcMarks()}
+// where each row is in the photo (ຜູ້ໃຊ້ 25/12: a red frame round what does not read): asked once, only when a row does not read; the frames come a few seconds after
+const pcImg=new WeakMap(),pcAsked=new WeakSet();
+async function pcLocate(m){if(!m||m.boxes||pcAsked.has(m)||!pcImg.has(m)||!READER_URL)return;pcAsked.add(m);const h=m.file.h,w=m.file.w;
+ try{const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:pcImg.get(m),media_type:'image/jpeg',lines:[...$('pcLines').querySelectorAll('.pcLine input')].map(x=>x.value)})}),j=await r.json();
+  if(!Array.isArray(j.boxes))return;m.boxes=j.boxes.map(b=>{if(!b)return null;const t=Math.max(0,b[1]-1.5),u=Math.min(100,b[3]+1.5);return[t/100*h,(u-t)/100*h,b[0]/100*w,(b[2]-b[0])/100*w]});if(pcMsg===m&&$('photoCheck').open)pcMarks()}catch(_){}}
 $('pcLines').oninput=pcRead;
 // the unread rows' places on the photo (only when the reader said where each line is); tap one: its row to fix
 const pcBad=()=>[...$('pcLines').querySelectorAll('.pcLine')].map((r,i)=>r.classList.contains('bad')&&pcMsg?.boxes?.[i]?i:-1).filter(i=>i>=0);
@@ -3990,7 +3997,7 @@ function pcMarks(){const m=pcMsg,ph=$('pcPhoto'),im=ph.querySelector('img');ph.q
  if(!im._ro){im._ro=new ResizeObserver(()=>{if($('photoCheck').open&&pcMsg===m)requestAnimationFrame(pcMarks)});im._ro.observe(im)}if(!im.offsetHeight)return;const bad=pcBad();if(!bad.length)return;
  if(!im.complete||!im.naturalWidth){im.addEventListener('load',pcMarks,{once:true});return}
  const w=document.createElement('div');w.className='pcMarks';w.style.cssText='left:'+im.offsetLeft+'px;top:'+im.offsetTop+'px;width:'+im.offsetWidth+'px;height:'+im.offsetHeight+'px';
- w.innerHTML=bad.map(i=>{const b=m.boxes[i];return '<span data-row="'+i+'" style="top:'+(b[0]/m.file.h*100).toFixed(2)+'%;height:'+Math.max(2,b[1]/m.file.h*100).toFixed(2)+'%" title="ແຖວ '+(i+1)+' ອ່ານບໍ່ໄດ້"><b>'+(i+1)+'</b></span>'}).join('');ph.appendChild(w);
+ w.innerHTML=bad.map(i=>{const b=m.boxes[i];return '<span data-row="'+i+'" style="top:'+(b[0]/m.file.h*100).toFixed(2)+'%;height:'+Math.max(2,b[1]/m.file.h*100).toFixed(2)+'%'+(b[2]!=null&&m.file.w?';left:'+Math.max(0,b[2]/m.file.w*100-1).toFixed(2)+'%;width:'+Math.min(100,b[3]/m.file.w*100+2).toFixed(2)+'%;right:auto':'')+'" title="ແຖວ '+(i+1)+' ອ່ານບໍ່ໄດ້"><b>'+(i+1)+'</b></span>'}).join('');ph.appendChild(w);
  const f=w.firstElementChild,top=im.offsetTop+f.offsetTop;if(top<ph.scrollTop||top>ph.scrollTop+ph.clientHeight-20)ph.scrollTop=Math.max(0,top-12)}
 $('pcPhoto').addEventListener('click',e=>{const s=e.target.closest('.pcMarks span');if(!s)return;e.stopImmediatePropagation();const row=$('pcLines').children[+s.dataset.row];row?.scrollIntoView({block:'center',behavior:'smooth'});row?.querySelector('input')?.focus({preventScroll:true})},true);
 addEventListener('resize',()=>{if($('photoCheck').open)pcMarks()});
@@ -4001,8 +4008,8 @@ if(window.visualViewport){visualViewport.addEventListener('resize',pcFit);visual
 // the photo with the unread rows boxed, for the big view (the saved photo stays as sent)
 async function pcMarkedUrl(m){const bad=pcBad();if(!bad.length||!m.file?.h)return null;const im=new Image();im.src=m.file.url;await im.decode().catch(()=>{});if(!im.naturalWidth)return null;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d'),k=c.height/m.file.h,lw=Math.max(3,c.width/160);g.drawImage(im,0,0);
- for(const i of bad){const[b0,b1]=m.boxes[i],y=b0*k,h=Math.max(lw*3,b1*k);g.fillStyle='rgba(255,59,48,.16)';g.fillRect(0,y,c.width,h);g.lineWidth=lw;g.strokeStyle='#ff3b30';g.strokeRect(lw/2,y,c.width-lw,h);
-  const fs=Math.max(14,c.width/28);g.font='800 '+fs+'px sans-serif';const tw=g.measureText(String(i+1)).width+fs*.6;g.fillStyle='#ff3b30';g.fillRect(0,y,tw,fs*1.3);g.fillStyle='#fff';g.fillText(String(i+1),fs*.3,y+fs*1.05)}
+ for(const i of bad){const[b0,b1,b2,b3]=m.boxes[i],y=b0*k,h=Math.max(lw*3,b1*k),x=b2!=null?b2*k:lw/2,bw=b2!=null?b3*k:c.width-lw;g.fillStyle='rgba(255,59,48,.16)';g.fillRect(x,y,bw,h);g.lineWidth=lw;g.strokeStyle='#ff3b30';g.strokeRect(x,y,bw,h);
+  const fs=Math.max(14,c.width/28);g.font='800 '+fs+'px sans-serif';const tw=g.measureText(String(i+1)).width+fs*.6;g.fillStyle='#ff3b30';g.fillRect(x,y,tw,fs*1.3);g.fillStyle='#fff';g.fillText(String(i+1),x+fs*.3,y+fs*1.05)}
  return c.toDataURL('image/jpeg',.9)}
 $('pcLines').onclick=e=>{const b=e.target.closest('.pcSeen');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.closest('.pcLine').classList.toggle('seen',on);pcRead()};
 function pcSeenCount(){const all=$('pcLines').children.length,n=$('pcLines').querySelectorAll('.pcLine.seen').length;$('pcSeenCount').textContent='ກວດແລ້ວ '+n+' / '+all+' ແຖວ'+(n===all&&all?' · ຄົບແລ້ວ':'')}
@@ -4161,12 +4168,12 @@ document.addEventListener('input',e=>{const el=e.target;if(!el.matches?.('input[
 // the real server (ຜູ້ໃຊ້ 25/12: the user's Mac): its address is in server.json on this site, as it changes when the Mac restarts (?server= for a test)
 // sign in = the seller links their WhatsApp by QR; the server gives this phone a token; their customers' messages come in by polling
 function trustedServer(value){try{const u=new URL(value);if(u.username||u.password||u.pathname!=='/'||u.search||u.hash)return '';if(u.protocol==='https:'&&/^[a-z0-9-]+\.trycloudflare\.com$/.test(u.hostname))return u.origin;if(['localhost','127.0.0.1'].includes(location.hostname)&&['localhost','127.0.0.1'].includes(u.hostname)&&u.protocol==='http:')return u.origin}catch(e){}return ''}
-let srvUrl=['localhost','127.0.0.1'].includes(location.hostname)?trustedServer(new URLSearchParams(location.search).get('server')):'',token=localStorage.getItem('lekngai-token')||'',srvPlan=(token&&localStorage.getItem('lekngai-plan'))||'Free',msgSeq=0,linkId='',linkTimer=0,msgTimer=0;
+let srvUrl=['localhost','127.0.0.1'].includes(location.hostname)?trustedServer(new URLSearchParams(location.search).get('server')):'',token=localStorage.getItem('lekngai-token')||'',srvPlan='Free',msgSeq=0,linkId='',linkTimer=0,msgTimer=0;
 const srvReady=(async()=>{if(!srvUrl)try{srvUrl=trustedServer((await (await fetch('server.json?'+Date.now(),{cache:'no-store'})).json()).url)}catch(e){}return srvUrl})();
 async function api(p,o={}){await srvReady;if(!srvUrl)throw new Error('ເຊີບເວີປິດຢູ່ · ລອງໃໝ່ພາຍຫຼັງ');let r;const go=()=>fetch(srvUrl+p,{...o,headers:token?{Authorization:'Bearer '+token}:{}});
  // the Mac's address changes when its tunnel is renewed (ຜູ້ໃຊ້ 25/12: Pro stopped): read server.json again and try the new one
  try{r=await go()}catch(e){if(o.signal?.aborted)throw e;let u='';try{u=trustedServer((await (await fetch('server.json?'+Date.now(),{cache:'no-store'})).json()).url)}catch(x){}if(!u||u===srvUrl||new URLSearchParams(location.search).get('server'))throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ');srvUrl=u;try{r=await go()}catch(x){throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ')}}
- if(r.status===401&&token){const j=await r.clone().json().catch(()=>({}));signedOut();throw new Error(j.error==='elsewhere'?'ບັນຊີນີ້ເຂົ້າໃຊ້ຢູ່ເຄື່ອງອື່ນແລ້ວ · ໃຊ້ໄດ້ເທື່ອລະ 1 ເຄື່ອງ':'ກະລຸນາເຂົ້າລະບົບໃໝ່')}if(!r.ok)throw new Error(r.status===429?'ມີຄົນລໍເຊື່ອມຫຼາຍ · ລອງໃໝ່':'ເຊີບເວີຕອບບໍ່ໄດ້ ('+r.status+')');return r}
+ if(r.status===401&&token){const j=await r.clone().json().catch(()=>({}));signedOut();throw new Error(j.error==='elsewhere'?'ບັນຊີນີ້ເຂົ້າໃຊ້ຢູ່ເຄື່ອງອື່ນແລ້ວ · ໃຊ້ໄດ້ເທື່ອລະ 1 ເຄື່ອງ':'ກະລຸນາເຂົ້າລະບົບໃໝ່')}if(r.status===403){const j=await r.clone().json().catch(()=>({}));if(j.error==='pro_required'){srvPlan='Free';planOfPhone()}}if(!r.ok)throw new Error(r.status===429?'ມີຄົນລໍເຊື່ອມຫຼາຍ · ລອງໃໝ່':'ເຊີບເວີຕອບບໍ່ໄດ້ ('+r.status+')');return r}
 function signedOut(){token='';localStorage.removeItem('lekngai-token');localStorage.removeItem('lekngai-plan');accountPhone='';waLinked=false;srvPlan='Free';clearTimeout(msgTimer);planOfPhone();saveApp();showWa();showSignup()}
 async function realLink(resume){$('login').hidden=false;$('loginStep1').hidden=false;$('waQr').innerHTML='';$('waCodeOut').hidden=true;$('waWait').textContent='ກຳລັງຂໍ QR…';clearTimeout(linkTimer);
  if(resume){linkId=resume;const c=sessionStorage.getItem('lekngai-code');if(c){$('waCodeText').textContent=c;$('waCodeOut').hidden=false}}else try{linkId=(await (await api('/api/link',{method:'POST'})).json()).id;sessionStorage.setItem('lekngai-link',linkId);sessionStorage.removeItem('lekngai-code')}catch(e){$('waWait').textContent=e.message;return}
@@ -4213,14 +4220,14 @@ $('chatSend').onsubmit=async e=>{e.preventDefault();const t=$('chatSendText').va
 // one request stays open at the server and comes back the moment a message arrives (wait=1), then the next one goes at once;
 // coming back to the app drops a request the phone may have frozen and asks again
 let pollCtl=null;
-async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCtl){if(fresh!==true)return;pollCtl.abort()}if(document.hidden){msgTimer=setTimeout(pollMsgs,4000);return}
+async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro')return;if(pollCtl){if(fresh!==true)return;pollCtl.abort()}if(document.hidden){msgTimer=setTimeout(pollMsgs,4000);return}
  const ctl=pollCtl=new AbortController();let ok=true;
  try{const {messages}=await (await api('/api/messages?wait=1&since='+msgSeq,{signal:ctl.signal})).json();if(ctl!==pollCtl)return;if(messages.length){for(const m of messages)takeMsg(m);msgSeq=messages.at(-1).seq;syncCustomers();saveApp();renderChatList();if(activeChat)renderChatMessages()}}catch(e){if(ctl!==pollCtl)return;ok=false}
  pollCtl=null;msgTimer=setTimeout(pollMsgs,ok?100:3000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.2205';$('appBuild').textContent=BUILD;
+const BUILD='20261225.2254';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
@@ -4274,6 +4281,7 @@ $('billPaste').onclick=pasteBill;$('billClear').onclick=clearBill;
 // ຈ່າຍ Pro (ຜູ້ໃຊ້ 25/12): the owner's QR, the slip sent to the server, the owner approves it on the phone; Pro then opens by itself
 let payQrFile=null;$('paySave').addEventListener('click',async e=>{if(!payQrFile||!navigator.canShare?.({files:[payQrFile]}))return;e.preventDefault();try{await navigator.share({files:[payQrFile]})}catch(x){if(x.name!=='AbortError')location.href=$('paySave').href}});
 async function payShow(go){if(!token)return;const b=$('payBox');let j;try{j=await (await api('/api/pay')).json()}catch(e){if(go)toast(e.message,'bad');return}if(go&&!b.open)b.showModal();
+ if(j.last?.status==='ok'&&srvPlan!=='Pro')me().then(()=>pollMsgs()).catch(()=>{});
  const until=j.until&&Date.parse(j.until)>Date.now()?new Date(j.until).toLocaleDateString('en-GB'):'',wait=j.last?.status==='wait',st=$('payState');
  if(j.price)document.querySelector('[data-plan="Pro"] .price').textContent=j.price.toLocaleString('en-US');$('payPrice').innerHTML=j.price?j.price.toLocaleString('en-US')+' <small>ກີບ</small>':'';$('payDays').textContent=j.days?j.days+' ມື້'+(until?' · ຈ່າຍຕໍ່ ນັບຕໍ່ຈາກວັນໝົດອາຍຸ':''):'';
  $('payQrWrap').hidden=$('paySteps').hidden=!j.ready||wait;$('paySlipBtn').hidden=!j.ready||wait;$('payInfo').textContent=j.ready?'':'ຍັງບໍ່ເປີດຮັບເງິນໃນແອັບ · ຕິດຕໍ່ຜູ້ດູແລ';
