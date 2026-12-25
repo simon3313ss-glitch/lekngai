@@ -4114,11 +4114,13 @@ function spacePhone(v){const plus=/^\s*\+/.test(v);let d=v.replace(/\D/g,'');if(
 document.addEventListener('input',e=>{const el=e.target;if(!el.matches?.('input[inputmode=tel]'))return;const atEnd=el.selectionStart===el.value.length,v=spacePhone(el.value);if(v!==el.value){el.value=v;if(atEnd)el.setSelectionRange(v.length,v.length)}});
 // the real server (ຜູ້ໃຊ້ 25/12: the user's Mac): its address is in server.json on this site, as it changes when the Mac restarts (?server= for a test)
 // sign in = the seller links their WhatsApp by QR; the server gives this phone a token; their customers' messages come in by polling
-let srvUrl=new URLSearchParams(location.search).get('server')||'',token=localStorage.getItem('lekngai-token')||'',srvPlan='Free',msgSeq=0,linkId='',linkTimer=0,msgTimer=0;
+let srvUrl=new URLSearchParams(location.search).get('server')||'',token=localStorage.getItem('lekngai-token')||'',srvPlan=(token&&localStorage.getItem('lekngai-plan'))||'Free',msgSeq=0,linkId='',linkTimer=0,msgTimer=0;
 const srvReady=(async()=>{if(!srvUrl)try{srvUrl=(await (await fetch('server.json?'+Date.now(),{cache:'no-store'})).json()).url||''}catch(e){}return srvUrl})();
-async function api(p,o={}){await srvReady;if(!srvUrl)throw new Error('ເຊີບເວີປິດຢູ່ · ລອງໃໝ່ພາຍຫຼັງ');let r;try{r=await fetch(srvUrl+p,{...o,headers:token?{Authorization:'Bearer '+token}:{}})}catch(e){throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ')}
+async function api(p,o={}){await srvReady;if(!srvUrl)throw new Error('ເຊີບເວີປິດຢູ່ · ລອງໃໝ່ພາຍຫຼັງ');let r;const go=()=>fetch(srvUrl+p,{...o,headers:token?{Authorization:'Bearer '+token}:{}});
+ // the Mac's address changes when its tunnel is renewed (ຜູ້ໃຊ້ 25/12: Pro stopped): read server.json again and try the new one
+ try{r=await go()}catch(e){if(o.signal?.aborted)throw e;let u='';try{u=(await (await fetch('server.json?'+Date.now(),{cache:'no-store'})).json()).url||''}catch(x){}if(!u||u===srvUrl||new URLSearchParams(location.search).get('server'))throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ');srvUrl=u;try{r=await go()}catch(x){throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ')}}
  if(r.status===401&&token){signedOut();throw new Error('ກະລຸນາເຂົ້າລະບົບໃໝ່')}if(!r.ok)throw new Error(r.status===429?'ມີຄົນລໍເຊື່ອມຫຼາຍ · ລອງໃໝ່':'ເຊີບເວີຕອບບໍ່ໄດ້ ('+r.status+')');return r}
-function signedOut(){token='';localStorage.removeItem('lekngai-token');accountPhone='';waLinked=false;srvPlan='Free';clearTimeout(msgTimer);planOfPhone();saveApp();showWa();showSignup()}
+function signedOut(){token='';localStorage.removeItem('lekngai-token');localStorage.removeItem('lekngai-plan');accountPhone='';waLinked=false;srvPlan='Free';clearTimeout(msgTimer);planOfPhone();saveApp();showWa();showSignup()}
 async function realLink(resume){$('login').hidden=false;$('loginStep1').hidden=false;$('waQr').innerHTML='';$('waCodeOut').hidden=true;$('waWait').textContent='ກຳລັງຂໍ QR…';clearTimeout(linkTimer);
  if(resume){linkId=resume;const c=sessionStorage.getItem('lekngai-code');if(c){$('waCodeText').textContent=c;$('waCodeOut').hidden=false}}else try{linkId=(await (await api('/api/link',{method:'POST'})).json()).id;sessionStorage.setItem('lekngai-link',linkId);sessionStorage.removeItem('lekngai-code')}catch(e){$('waWait').textContent=e.message;return}
  const id=linkId,poll=async()=>{if(id!==linkId||$('login').hidden)return;try{const k=await (await api('/api/link/'+id)).json();
@@ -4129,7 +4131,7 @@ async function realLink(resume){$('login').hidden=false;$('loginStep1').hidden=f
 $('waCodeForm').onsubmit=async e=>{e.preventDefault();const t=$('waPhone').value,ph=(laoPhone(t)||(/^\s*\+/.test(t)?'+'+t.replace(/\D/g,''):'')).replace(/\D/g,'');if(ph.length<8)return $('waWait').textContent='ເບີໂທລາວ: 020 ຕາມດ້ວຍ 8 ໂຕ';if(!linkId)return $('waWait').textContent='ລໍ QR ຂຶ້ນກ່ອນ';
  $('waWait').textContent='ກຳລັງຂໍລະຫັດ…';try{const r=await (await api('/api/link/'+linkId+'/code',{method:'POST',body:JSON.stringify({phone:ph})})).json();$('waCodeText').textContent=r.code;sessionStorage.setItem('lekngai-code',r.code);$('waCodeOut').hidden=false;$('waWait').textContent='ກົດຄັດລອກລະຫັດ ແລ້ວໃສ່ໃນ WhatsApp · ລໍຖ້າ…'}catch(err){$('waWait').textContent=/400/.test(err.message)?'ກວດເບີໂທ':err.message}};
 $('waCodeCopy').onclick=()=>navigator.clipboard?.writeText($('waCodeText').textContent.replace('-','')).then(()=>toast('ຄັດລອກລະຫັດແລ້ວ'),()=>toast('ຄັດລອກບໍ່ໄດ້ · ພິມເອົາ'));
-async function me(){const r=await (await api('/api/me')).json();srvPlan=r.plan;accountPhone='+'+r.phone;waLinked=r.linked;planOfPhone();showWa()}
+async function me(){const r=await (await api('/api/me')).json();srvPlan=r.plan;localStorage.setItem('lekngai-plan',r.plan);accountPhone='+'+r.phone;waLinked=r.linked;planOfPhone();showWa()}
 // a message from WhatsApp → its chat (a group and a private chat are two chats, by their full jid) and a bill when it reads as one
 // only the chats the seller added in the app (ຜູ້ໃຊ້ 25/12): a number by its phone, a group by its name; others wait unseen until added
 const normPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('856'))return d;if(d.startsWith('0'))d=d.slice(1);return /^(20|30)/.test(d)?'856'+d:d},sameName=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase()&&!!String(a||'').trim();
@@ -4171,7 +4173,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1638';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1641';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
