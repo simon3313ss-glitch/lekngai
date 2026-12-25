@@ -568,7 +568,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 .notice.on{display:flex!important}.notice.ok{background:#1e8e4e!important}.notice.bad{background:#d92d24!important}.notice.info{background:#3a3a3a!important}
 .nIc{flex:none;width:22px;height:22px;border-radius:50%;background:#ffffff38;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
 </style>
-<style>.resParts label{align-content:start}.maxWarn{display:block!important;color:#ff3b30;font-size:13px;font-weight:600;margin-top:4px}
+<style>.resParts label{align-content:start}.resParts{display:flex;flex-wrap:wrap}.resParts label{flex:1 1 130px;min-width:0}.resParts label:has(input[maxlength="2"]){flex:0 0 104px}.fieldrow:has(input[maxlength="2"]:not([hidden] *)){grid-template-columns:1fr 104px}.maxWarn{display:block!important;color:#ff3b30;font-size:13px;font-weight:600;margin-top:4px}
 .pcIn{position:relative;display:block}.pcQ{display:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);pointer-events:none;color:#ff3b30;opacity:.55;font:800 26px/1 sans-serif;align-items:center;gap:6px}.pcQ b{font:600 12px/1 sans-serif;color:var(--ink)}.pcLine.ask .pcQ{display:flex}.pcLine.ask input{padding-right:84px}
 .pcDrawRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}#pcDraw{min-height:40px;padding:6px 14px;white-space:nowrap}#pcDraw.need{border:2px solid #ff3b30!important;color:#ff3b30}#pcDrawWhy{font-size:13px}
 #billMirror{position:absolute;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:var(--ink);border-style:solid;border-color:transparent;margin:0;background:none}#billMirror .bad{color:#ff3b30;background:rgba(255,59,48,.2);border-radius:4px}#billText.marked{color:transparent;caret-color:var(--ink)}</style>
@@ -4263,7 +4263,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261226.0025';$('appBuild').textContent=BUILD;
+const BUILD='20261226.0030';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
