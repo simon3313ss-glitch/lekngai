@@ -617,7 +617,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
  #chatMessages article:has(>.msgReacts){margin-bottom:24px!important}
  #chatMessages .msgReacts{bottom:-17px;left:10px!important;right:auto!important;z-index:1}
 }
-</style><style>/* nothing shows until the app has set itself up (ຜູ້ໃຊ້ 25/12: an old sample page flashed on each load); 3 s at most */html:not(.ready) body{visibility:hidden}html{background:#000}</style><script>setTimeout(()=>document.documentElement.classList.add('ready'),3000)</script>
+</style><style>.photoCheck.kb{position:fixed;bottom:auto}.photoCheck.kb:not(.noPhoto) .pcPhoto,.photoCheck.kb:not(.noPhoto) .pcPhoto.tall:not(.zoom) img{max-height:calc(var(--vvh) - 40px)!important}.photoCheck.kb .pcHead,.photoCheck.kb #pcNote{display:none}</style><style>/* nothing shows until the app has set itself up (ຜູ້ໃຊ້ 25/12: an old sample page flashed on each load); 3 s at most */html:not(.ready) body{visibility:hidden}html{background:#000}</style><script>setTimeout(()=>document.documentElement.classList.add('ready'),3000)</script>
 </head>
 <body>
 <section class="loginScreen" id="signup" hidden><div class="loginBox"><div class="loginBrand"><span class="mark loginMark" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
@@ -3988,6 +3988,10 @@ function pcMarks(){const m=pcMsg,ph=$('pcPhoto'),im=ph.querySelector('img');ph.q
  const f=w.firstElementChild,top=im.offsetTop+f.offsetTop;if(top<ph.scrollTop||top>ph.scrollTop+ph.clientHeight-20)ph.scrollTop=Math.max(0,top-12)}
 $('pcPhoto').addEventListener('click',e=>{const s=e.target.closest('.pcMarks span');if(!s)return;e.stopImmediatePropagation();const row=$('pcLines').children[+s.dataset.row];row?.scrollIntoView({block:'center',behavior:'smooth'});row?.querySelector('input')?.focus({preventScroll:true})},true);
 addEventListener('resize',()=>{if($('photoCheck').open)pcMarks()});
+// the keyboard open (iPhone): the window fits the part of the screen left above it, the photo kept in view at its top (ຜູ້ໃຊ້ 25/12: fixing a line scrolled the photo away)
+function pcFit(){const d=$('photoCheck'),v=window.visualViewport;if(!v)return;const kb=d.open&&v.height<innerHeight-120;d.classList.toggle('kb',kb);
+ if(kb){d.style.setProperty('--vvh',v.height+'px');d.style.top=(v.offsetTop+6)+'px';d.style.maxHeight=(v.height-12)+'px';d.style.margin='0 auto'}else{d.style.top=d.style.maxHeight=d.style.margin=''}}
+if(window.visualViewport){visualViewport.addEventListener('resize',pcFit);visualViewport.addEventListener('scroll',pcFit)}$('photoCheck').addEventListener('close',pcFit);
 // the photo with the unread rows boxed, for the big view (the saved photo stays as sent)
 async function pcMarkedUrl(m){const bad=pcBad();if(!bad.length||!m.file?.h)return null;const im=new Image();im.src=m.file.url;await im.decode().catch(()=>{});if(!im.naturalWidth)return null;
  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const g=c.getContext('2d'),k=c.height/m.file.h,lw=Math.max(3,c.width/160);g.drawImage(im,0,0);
@@ -4209,7 +4213,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1958';$('appBuild').textContent=BUILD;
+const BUILD='20261225.2007';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
