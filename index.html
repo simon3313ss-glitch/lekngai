@@ -406,7 +406,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .chatItem{position:relative}.chatItem>.inboxRow{width:100%}.chatActs{position:absolute;top:50%;right:52px;transform:translateY(-50%);display:flex;gap:8px;z-index:1}#chatList .chatAct{width:36px!important;height:36px;min-width:36px;flex:none}.chatItem>.inboxRow .rowinfo{padding-right:86px}
 .chatAct{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#333;color:var(--lime);border:0;padding:0;transition:transform .15s}.chatAct:active{transform:scale(.9)}.chatAct.del{color:#ff3b30}.chatAct .icon{width:17px;height:17px}
 #custDlgRen{margin-bottom:8px}#custDlgRen[hidden]{display:none}#custDlgText:empty{display:none}#custDlgOk.danger{background:#ff3b30;color:#fff}
-#chatMessages img[data-open-img]{cursor:zoom-in}
+/* the phone's status bar (time, battery) is a cover in the page colour: content scrolled up never shows above the chat name (25/12) */body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:inherit;z-index:60;pointer-events:none}.chatBar{top:env(safe-area-inset-top,0px)!important}#chatMessages img[data-open-img]{cursor:zoom-in}.readPhotoBtn{margin-top:6px;width:100%;justify-content:center}
 .fileCard{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px;border-radius:12px;background:#2a2a2a;white-space:normal}.fileCard>.icon{width:26px;height:26px;color:var(--lime);flex:none}.fileCard>div{flex:1;min-width:0}.fileCard strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fileCard small{color:#aaa}.fileCard a.secondary{flex:none;padding:7px 11px;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
 .msgFrom{display:block;color:var(--lime);font-size:13px;margin-bottom:3px}.msgTime{display:block;text-align:right;color:#999;font-size:11px;margin-top:5px}.chatbubble video{width:100%}
 #imgView{padding:0;border:0;background:#000;max-width:100vw;max-height:100vh;width:100vw;height:100vh;margin:0}#imgView[open]{display:flex;flex-direction:column}#imgView::backdrop{background:#000}#imgViewImg{flex:1;min-height:0;width:100%;object-fit:contain}.imgViewBar{display:flex;gap:10px;justify-content:flex-end;padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom))}.imgViewBar a{text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -3782,7 +3782,7 @@ function renderChatMessages(){
  $('chatMessages').innerHTML=chatExamples.filter(m=>m.name===activeChat).map(m=>{
   if(m.kind==='result')return '<article class="chatbubble"><span class="pill">ຜົນຫວຍ · '+flagIcon('th')+' 14:30</span><div class="resultPreview">ຜົນຫວຍໄທ<strong>'+esc(m.text)+'</strong></div><button class="secondary" data-chat-result="'+m.id+'">ເບິ່ງຜົນຫວຍ</button><small> '+esc(m.time)+'</small></article>';
   if(m.kind==='photo'&&!m.checked&&!bills.some(b=>b.messageId===m.id))return '<article class="chatBill"><div class="statusLine"><span class="status">'+icon('camera')+' ອ່ານຈາກຮູບແລ້ວ · ລໍກວດ</span><span class="pill">'+flagIcon(draws.find(x=>x.name===m.draw)?.flag)+' '+esc(m.draw)+'</span></div>'+renderAttachment(m.file)+'<div class="chatText">'+esc(m.text)+'</div><button class="primary" data-photo-check="'+m.id+'">'+icon('search')+' ກວດບິນຮູບ</button><small>'+esc(m.time)+'</small></article>';
-  if(m.kind!=='bill'&&m.kind!=='photo'&&m.kind)return '<article class="chatbubble'+(m.me?' out':'')+'">'+fromName(m)+(m.text?.trim()?'<div>'+linkify(m.text.trim())+'</div>':'')+renderAttachment(m.file)+'<small class="msgTime">'+esc(m.time)+'</small></article>';
+  if(m.kind!=='bill'&&m.kind!=='photo'&&m.kind)return '<article class="chatbubble'+(m.me?' out':'')+'">'+fromName(m)+(m.text?.trim()?'<div>'+linkify(m.text.trim())+'</div>':'')+renderAttachment(m.file)+(!m.me&&m.file?.type?.startsWith('image/')?'<button type="button" class="secondary readPhotoBtn" data-read-photo="'+esc(m.id)+'">'+icon('scan')+'ອ່ານບິນ'+(plan!=='Pro'?' '+icon('lock'):'')+'</button>':'')+'<small class="msgTime">'+esc(m.time)+'</small></article>';
   const b=bills.find(b=>b.messageId===m.id),d=draws.find(x=>x.name===m.draw);
   const nth=b?bills.filter(x=>x.draw===b.draw&&x.name===b.name&&x.no<=b.no).length:0;
   const status=b?icon('check')+' ໄລ່ແລ້ວ · ບິນ #'+nth:m.error?'ໄລ່ບໍ່ໄດ້':'ຍັງບໍ່ໄດ້ໄລ່';
@@ -3806,17 +3806,19 @@ $('billPhotoBtn').onclick=()=>$('billPhoto').click();
 const READER_URL='https://magazine-monitor-backed.ngrok-free.dev/app/read-bill';// the bot on the Mac (bot/server.js /app/read-bill, through its ngrok); app/server/read-bill is the Supabase twin for later
 const shrink=f=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok({data:c.toDataURL('image/jpeg',.85).split(',')[1],w:c.width,h:c.height})};img.onerror=no;img.src=URL.createObjectURL(f)});
 const pcBusy=(t,wait)=>{$('pcLines').innerHTML='<p class="pcBusy'+(wait?' wait':'')+'">'+esc(t)+'</p>';$('pcTotal').textContent='';$('pcSeenCount').textContent='';$('pcOk').disabled=true};
-$('billPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
- const m={id:'billPhoto',calc:true,name:'',kind:'photo',draw:$('draw').value,text:'',file:{name:f.name,type:f.type,url:URL.createObjectURL(f)}};openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);
+$('billPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
+ readPhoto({id:'billPhoto',calc:true,name:'',kind:'photo',draw:$('draw').value,text:'',file:{name:f.name,type:f.type,url:URL.createObjectURL(f)}},f)};
+// a photo a customer sent in the chat: read the same way, then it waits in the chat as a photo bill to check (ກວດບິນຮູບ)
+async function readPhoto(m,f,done){openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);
  const still=()=>pcMsg===m&&$('photoCheck').open;
  try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;
   if(!READER_URL){if(still())pcBusy('ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນອ່ານຮູບ (ເຊີບເວີ) · ເຊື່ອມແລ້ວ ລະບົບຈະອ່ານບິນໃຫ້ເອງ');return}
   const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1'},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});
   const j=await r.json().catch(()=>({}));if(!still())return;
   if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':j.error&&r.status===422?j.error:'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
-  m.text=j.lines.map(l=>String(l.text||'')).join('\n');if(j.lines.every(l=>typeof l.y0==='number'))m.boxes=j.lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
+  m.text=j.lines.map(l=>String(l.text||'')).join('\n');done?.();if(j.lines.every(l=>typeof l.y0==='number'))m.boxes=j.lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
   $('pcPhoto').classList.toggle('small',!!m.boxes);$('pcLines').innerHTML=m.text.split('\n').map((t,i)=>pcRow(t,i,m)).join('');pcRead()}
- catch(_){if(still())pcBusy('ເຊື່ອມບ່ອນອ່ານຮູບບໍ່ໄດ້ · ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່')}};
+ catch(_){if(still())pcBusy('ເຊື່ອມບ່ອນອ່ານຮູບບໍ່ໄດ້ · ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່')}}
 // ອ່ານຮູບບິນ in the calculator (every plan): the checked lines go into the bill box. Demo: always the sample photo
 $('photoCalc').onclick=()=>{openPhotoCheck({id:'photoCalc',calc:true,name:'',kind:'photo',draw:draws.some(d=>d.name==='ລາວ')?'ລາວ':draws[0].name,text:PHOTO_DEMO.read,file:{name:'ບິນ.jpg',type:'image/svg+xml',url:photoDemoUrl(),w:420,h:440},boxes:PHOTO_DEMO.boxes});toast('ແຖວທີ 4 ລະບົບອ່ານ 87 ເປັນ 8l · ແກ້ເປັນ 87 ແລ້ວກົດຖືກແລ້ວ')};
 $('backChat').onclick=()=>{$('inboxTools').hidden=false;$('chatList').style.display='block';$('chatDetail').classList.remove('active');renderChatList()};
@@ -3825,7 +3827,11 @@ $('inboxSearch').oninput=renderChatList;
 $('toggleManual').onclick=()=>{$('manualArea').hidden=!$('manualArea').hidden;$('toggleManual').textContent=$('manualArea').hidden?'+ ໄລ່ບິນໃໝ່':'− ເຊື່ອງບ່ອນກອກບິນ'};
 $('manualFromInbox').onclick=()=>{openPage('bills');$('manualArea').hidden=false;$('toggleManual').textContent='− ເຊື່ອງບ່ອນກອກບິນ';$('billText').focus()};
 $('incomingForm').onsubmit=e=>{e.preventDefault();const text=$('incomingText').value.trim(),files=[...$('incomingFile').files],file=files[0],kind=$('incomingKind').value;if(!text&&!file)return;if(kind==='bill'&&!text){toast('ກະລຸນາກອກຂໍ້ຄວາມບິນ');return}if(kind==='photo'&&(!file||!file.type.startsWith('image/')||!text)){toast('ຮູບບິນ: ເລືອກຮູບ ແລະ ກອກສິ່ງທີ່ລະບົບອ່ານໄດ້');return}chatExamples.push({id:'incoming'+(++incomingNo),name:activeChat,kind,draw:$('incomingDraw').value,text,time:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),file:file?{name:file.name,type:file.type||'application/octet-stream',size:file.size,url:URL.createObjectURL(file)}:null});for(const f of files.slice(1))chatExamples.push({id:'incoming'+(++incomingNo),name:activeChat,kind:'file',text:'',time:chatExamples.at(-1).time,file:{name:f.name,type:f.type||'application/octet-stream',size:f.size,url:URL.createObjectURL(f)}});e.target.reset();renderChatList();renderChatMessages();toast('ຮັບຂໍ້ຄວາມແລ້ວ')};
-$('chatMessages').addEventListener('click',e=>{const im=e.target.closest('[data-open-img]');if(im){$('imgViewImg').src=im.dataset.openImg;$('imgViewImg').alt=im.dataset.name;$('imgViewSave').href=im.dataset.openImg;$('imgViewSave').download=im.dataset.name;return $('imgView').showModal()}const n=e.target.closest('[data-photo-check]');if(n)openPhotoCheck(n.dataset.photoCheck)});
+$('chatMessages').addEventListener('click',e=>{const im=e.target.closest('[data-open-img]');if(im){$('imgViewImg').src=im.dataset.openImg;$('imgViewImg').alt=im.dataset.name;$('imgViewSave').href=im.dataset.openImg;$('imgViewSave').download=im.dataset.name;return $('imgView').showModal()}const n=e.target.closest('[data-photo-check]');if(n)return openPhotoCheck(n.dataset.photoCheck);
+ const rp=e.target.closest('[data-read-photo]');if(rp){if(plan!=='Pro')return needPro('ອ່ານຮູບບິນ ມີໃນ Pro');const x=chatExamples.find(v=>v.id===rp.dataset.readPhoto);if(!x?.file)return;
+  const c=customers.find(v=>v.name===x.name),sells=c?.sellList||c?.sells||[],d0=draws.find(d=>sells.includes(d.name))||draws[0];
+  x.draw=d0.name;// the message itself is checked and confirmed (pcOk finds it by id); it turns into a photo bill only once read
+  fetch(x.file.url).then(r=>r.blob()).then(b=>readPhoto(x,b,()=>{const key=compute(x.text,d0.name).billDraws?.[0],d=key&&(draws.find(v=>v.name===key)||draws.find(v=>drawKey(v.name)===key));if(d)x.draw=d.name;x.kind='photo';x.checked=false;saveApp();renderChatMessages()})).catch(()=>toast('ເປີດຮູບນີ້ບໍ່ໄດ້'))}});
 $('chatMessages').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.openImg)e.target.click()});
 $('imgViewClose').onclick=()=>$('imgView').close();$('imgView').onclick=e=>{if(e.target===$('imgView'))$('imgView').close()};
 // photo bill check: the system's reading next to the photo, line by line, before it goes into the table (Pro, with photo reading)
@@ -4028,7 +4034,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1421';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1427';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
