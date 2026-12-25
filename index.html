@@ -563,6 +563,11 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 .chatMeta #chatInfo{margin-top:0!important;display:block}.chPhone{display:block;color:#b8b8b8;font-size:13.5px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
 .chatInfo .chChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chChip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:#ffffff12;color:#e8e8e8;font-size:12.5px;font-weight:600;white-space:nowrap;min-width:0!important}.chChip .flagIcon{flex:none;width:20px;height:14px;border-radius:3px;overflow:hidden;display:block}.chChip .flagIcon svg{width:100%;height:100%;display:block}
 </style>
+<style>/* the note (user 25/12): small, green when done, red when not */
+.notice{display:none!important;align-items:center;gap:8px;width:max-content;max-width:min(86vw,340px);padding:7px 14px 7px 7px!important;border-radius:20px!important;border:0!important;font-size:14px;line-height:1.35;font-weight:600;text-align:left!important;box-shadow:0 6px 20px #0007;color:#fff!important}
+.notice.on{display:flex!important}.notice.ok{background:#1e8e4e!important}.notice.bad{background:#d92d24!important}.notice.info{background:#3a3a3a!important}
+.nIc{flex:none;width:22px;height:22px;border-radius:50%;background:#ffffff38;display:grid;place-items:center;font-size:13px;font-weight:800;line-height:1}
+</style>
 </head>
 <body>
 <section class="loginScreen" id="signup" hidden><div class="loginBox"><div class="loginBrand"><span class="mark loginMark" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
@@ -3411,7 +3416,9 @@ const saveApp=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({unread,seen
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function openPage(p){const entry=pages.find(x=>x[0]===p);if(!entry)return;document.querySelectorAll('.view').forEach(n=>n.classList.toggle('active',n.id===p));document.querySelectorAll('nav [data-nav]').forEach(n=>{n.classList.toggle('active',n.dataset.nav===p);if(n.dataset.nav===p)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});$('pageTitle').textContent=entry[3];$('pageSub').textContent=entry[4];window.scrollTo(0,0);if(p==='bills')setTimeout(()=>window.calcTitle?.())}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){openPage(n.dataset.nav);if(n.dataset.nav==='bills'){$('ledgerCustomer').value=customers.some(c=>c.name===activeChat)?activeChat:'all';$('originalBill').hidden=true;renderLedger();$('manualArea').hidden=true;$('toggleManual').textContent='+ ໄລ່ບິນໃໝ່'}if(n.dataset.nav==='chat'){renderChatList();if($('chatDetail').classList.contains('active'))renderChatMessages()}}});
-function toast(t){$('notice').textContent=t;$('notice').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('notice').classList.remove('on'),2700)}
+// a short note: green ✓ when done, red ! when it could not be done, grey for plain information (told apart by the words, or given)
+function toast(t,kind){const n=$('notice');t=String(t);kind=kind||(/ບໍ່ໄດ້|ບໍ່ມີ|ກ່ອນ|ຍັງ|ຕ້ອງ|ກະລຸນາ|ເທົ່ານັ້ນ|ຜິດ|ໄລ່ໄດ້ແຕ່|ບໍ່ຖືກ|ບໍ່ໃຫ້/.test(t)?'bad':/ແລ້ວ/.test(t)?'ok':'info');
+ n.className='notice '+kind;void n.offsetWidth;n.innerHTML='<span class="nIc" aria-hidden="true">'+(kind==='ok'?'✓':kind==='bad'?'!':'i')+'</span><span>'+esc(t)+'</span>';n.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('notice').classList.remove('on'),2700)}
 function billRow(b,i){return '<div class="row"><div class="customerAvatar '+['','gold','blue'][i%3]+'">'+esc(b.name[0])+'</div><div class="rowinfo"><strong>'+esc(b.name)+'</strong><small>'+flagIcon(draws.find(d=>d.name===b.draw)?.flag)+' '+esc(b.draw)+' · '+esc(b.time)+'</small></div><div class="right"><strong>'+money(b.total,b.thb)+'</strong><span class="pill">'+icon('check')+' ໄລ່ແລ້ວ</span></div></div>'}
 function renderBills(){
  const kip=bills.filter(b=>!b.thb).reduce((n,b)=>n+b.total,0),baht=bills.filter(b=>b.thb).reduce((n,b)=>n+b.total,0);
@@ -4002,7 +4009,7 @@ async function pollMsgs(){clearTimeout(msgTimer);if(!token)return;if(!document.h
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs()});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1246';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1249';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
