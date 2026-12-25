@@ -398,6 +398,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 
 /* ໄລ່ຮູບບິນ: ກຳລັງອ່ານ (24/12); ບິນຕົວຢ່າງ ເອົາອອກ */
 .pcBusy{margin:6px 0 12px;padding:16px;border-radius:14px;background:#0d0d0d;border:1px solid #3a3a3a;color:var(--muted);line-height:1.6}
+.pcChk{display:block;color:var(--muted);margin-top:4px}.pcChk::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border:2px solid var(--lime);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 .pcBusy.wait::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:2px solid var(--lime);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #sampleChoices,#sample{display:none!important}
@@ -3909,25 +3910,40 @@ $('billPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!
  readPhoto({id:'billPhoto',calc:true,name:'',kind:'photo',draw:$('draw').value,text:'',file:{name:f.name,type:f.type,url:URL.createObjectURL(f)}},f)};
 // a photo a customer sent in the chat: read the same way, then it waits in the chat as a photo bill to check (ກວດບິນຮູບ)
 // closing the photo check stops its reading on the Mac too (ຜູ້ໃຊ້ 25/12: never two readings at once, none left running)
-let pcStop=null;$('photoCheck').addEventListener('close',()=>{pcStop?.abort();pcStop=null});
+let pcStop=null;$('photoCheck').addEventListener('close',()=>{pcStop?.abort();pcStop=null;if(pcMsg)pcMsg.checking=false});
 async function readPhoto(m,f,done){openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);pcStop?.abort();const ac=pcStop=new AbortController();
  const still=()=>pcMsg===m&&$('photoCheck').open;
  try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;pcImg.set(m,sm.data);
   if(!READER_URL){if(still())pcBusy('ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນອ່ານຮູບ (ເຊີບເວີ) · ເຊື່ອມແລ້ວ ລະບົບຈະອ່ານບິນໃຫ້ເອງ');return}
-  if(ac.signal.aborted)return;const r=await fetch(READER_URL,{method:'POST',signal:ac.signal,headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});if(pcStop===ac)pcStop=null;
-  const j=await r.json().catch(()=>({}));if(!still())return;
-  if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':j.error&&r.status===422?j.error:'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
   // numbers under one long line with one price ("56.96.26=10"): one row each, the same price (each is its own bet already), so each is checked against the photo
   // brackets round a number list with no / ("[56.96.26]=[5/10]") are no choice: dropped (ຜູ້ໃຊ້ 25/12); a price with two readings ([5/10]) stays, asked
  const one=l=>{const t=String(l.text||'').replace(/\[([\d\s.,]+)\](?=\s*[=-])/,'$1'),g=t.match(/^\s*(\d{2,4}(?:\s*[.,\s]\s*\d{2,4})+)\s*[=-]\s*(\d{1,4}|\[[\d\s\/]+\])\s*$/);return g?g[1].split(/[\s.,]+/).filter(Boolean).map(n=>({...l,text:n+'='+g[2]})):[{...l,text:t}]};
+  if(ac.signal.aborted)return;const r=await fetch(READER_URL,{method:'POST',signal:ac.signal,headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:sm.data,media_type:'image/jpeg',stream:true})});
+  // stream (ຜູ້ໃຊ້ 26/12 "ສະແດງຜົນອ່ານເທື່ອທຳອິດເລີຍ"): the first reading comes as one JSON line and is shown at once to check; the checked answer is the last line
+  let early=null,j={},status=r.status;
+  if(/ndjson/.test(r.headers.get('content-type')||'')&&r.body){const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+   for(;;){const{value,done:end}=await rd.read();buf+=dec.decode(value||new Uint8Array(),{stream:!end});let k;
+    while((k=buf.indexOf('\n'))>=0){const x=JSON.parse(buf.slice(0,k));buf=buf.slice(k+1);if(x.early){if(still()&&Array.isArray(x.lines)&&x.lines.length&&early===null){m.checking=true;m.doubt=[];m.mustCheck=false;early=pcShow(m,x.lines.flatMap(one),sm)}}else{j=x;status=x.status}}
+    if(end)break}}
+  else j=await r.json().catch(()=>({}));
+  if(pcStop===ac)pcStop=null;m.checking=false;if(!still())return;
+  if(status!==200||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':j.error&&status===422?j.error:'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
   j.lines=j.lines.flatMap(one);
   // not sure (ຜູ້ໃຊ້ 25/12): the readings differ → the rows the other reading has not, orange; no ລວມ or not sure → every row ✓ before ຢືນຢັນ
   const alt=new Set((j.other||[]).map(t=>({text:t})).flatMap(one).map(l=>String(l.text).replace(/\s/g,'')));
   m.doubt=j.agree===false?j.lines.map((l,i)=>alt.has(String(l.text||'').replace(/\s/g,''))?-1:i).filter(i=>i>=0):[];
   m.mustCheck=j.agree===false||!j.lines.some(l=>/^\s*(ລວມ|ຍອດ)/.test(String(l.text||'')));
-  m.text=j.lines.map(l=>String(l.text||'')).join('\n');done?.();if(j.lines.every(l=>typeof l.y0==='number'))m.boxes=j.lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
-  $('pcPhoto').classList.toggle('small',!!m.boxes);$('pcLines').innerHTML=m.text.split('\n').map((t,i)=>pcRow(t,i,m)).join('');pcRead()}
+  const rows=[...$('pcLines').querySelectorAll('.pcLine input')],now=rows.map(x=>x.value).join('\n'),clean=t=>t.split('\n').map(t=>pcHole(t)?.text??t).join('\n'),fresh=j.lines.map(l=>String(l.text||'')).join('\n'),same=now===clean(fresh),shown=early!==null&&(same||now!==clean(early));
+  if(shown){// the person already mends the first reading: their rows stay; each row the checked reading does not have turns orange, to check against the photo
+   const fin=new Set([...j.lines,...(j.other||[]).map(t=>({text:t})).flatMap(one)].map(l=>String(l.text||'').replace(/\s/g,'')));
+   if(!same){m.doubt=rows.map((x,i)=>fin.has(x.value.replace(/\s/g,''))?-1:i).filter(i=>i>=0);if(m.doubt.length)m.mustCheck=true}// the same rows: kept as they are (✓ marks too)
+   rows.forEach((x,i)=>x.closest('.pcLine').classList.toggle('doubt',m.doubt.includes(i)));m.text=same?fresh:now;done?.();return pcRead()}
+  pcShow(m,j.lines,sm);done?.()}
  catch(_){if(still())pcBusy('ເຊື່ອມບ່ອນອ່ານຮູບບໍ່ໄດ້ · ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່')}}
+// the rows of a reading, next to the photo (the first reading while the second goes on: m.checking, ຢືນຢັນ waits)
+function pcShow(m,lines,sm){m.text=lines.map(l=>String(l.text||'')).join('\n');
+  if(lines.every(l=>typeof l.y0==='number'))m.boxes=lines.map(l=>[l.y0*sm.h,Math.max(10,(l.y1-l.y0)*sm.h)]);
+  $('pcPhoto').classList.toggle('small',!!m.boxes);$('pcLines').innerHTML=m.text.split('\n').map((t,i)=>pcRow(t,i,m)).join('');pcRead();return m.text}
 // ອ່ານຮູບບິນ in the calculator (every plan): the checked lines go into the bill box. Demo: always the sample photo
 $('backChat').onclick=()=>{$('inboxTools').hidden=false;$('chatList').style.display='block';$('chatDetail').classList.remove('active');renderChatList()};
 
@@ -4013,7 +4029,8 @@ function pcRead(){setTimeout(pcSeenCount);const rows=[...$('pcLines').querySelec
  const other=r.billDraws.filter(d=>d!==drawKey(pcMsg.draw));
  $('pcTotal').innerHTML='ຍອດທີ່ໄລ່ໄດ້: '+money(r.totalBet,r.thb)+(r.errors.length?'<span class="error">ຍັງມີ '+r.errors.length+' ແຖວທີ່ຕ້ອງແກ້</span>':'')+(other.length?'<span class="error">ບິນນີ້ມີງວດອື່ນ: '+esc(other.join(', '))+'</span>':'');
  const unseen=pcMsg.mustCheck&&[...$('pcLines').querySelectorAll('.pcLine')].some(x=>!x.classList.contains('seen'));if(unseen)$('pcTotal').insertAdjacentHTML('beforeend','<span class="error">'+(pcMsg.doubt?.length?'ອ່ານ 2 ເທື່ອບໍ່ຄືກັນ (ແຖວສີສົ້ມ)':'ບິນນີ້ບໍ່ມີລວມ ໃຫ້ກວດ')+' · ທຽບທຸກແຖວກັບຮູບ ແລ້ວກົດ ✓ ທຸກແຖວ</span>');
- $('pcOk').disabled=!!r.errors.length||!r.totalBet||!!other.length||unseen||!!dwhy;if(r.errors.length)pcLocate(pcMsg);pcMarks()}
+ if(pcMsg.checking)$('pcTotal').insertAdjacentHTML('beforeend','<span class="pcChk">ກຳລັງອ່ານຊ້ຳເພື່ອກວດ… ກວດ ແລະ ແກ້ແຖວໄປກ່ອນໄດ້</span>');
+ $('pcOk').disabled=!!r.errors.length||!r.totalBet||!!other.length||unseen||!!dwhy||!!pcMsg.checking;if(r.errors.length&&!pcMsg.checking)pcLocate(pcMsg);pcMarks()}
 // where each row is in the photo (ຜູ້ໃຊ້ 25/12: a red frame round what does not read): asked once, only when a row does not read; the frames come a few seconds after
 const pcImg=new WeakMap(),pcAsked=new WeakSet();
 async function pcLocate(m){if(!m||m.boxes||pcAsked.has(m)||!pcImg.has(m)||!READER_URL)return;pcAsked.add(m);const h=m.file.h,w=m.file.w;
@@ -4263,7 +4280,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261226.0030';$('appBuild').textContent=BUILD;
+const BUILD='20261226.0048';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
