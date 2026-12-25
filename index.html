@@ -540,6 +540,10 @@ body.isFree :is(#billPhotoBtn,#photoCalc)::after{content:'';display:inline-block
 /* no zoom except the table (ຜູ້ໃຊ້ 25/12): boxes are 16px so iPhone never zooms in on a tap, no pinch or double-tap zoom on the page; the table keeps its own zoom */
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-size:max(16px,1em)}
+
+/* iPhone Safari (ຜູ້ໃຊ້ 25/12): the sign-in box grew past the screen; a fixed column keeps it inside. On a phone the code comes first, the QR after */
+.loginScreen{grid-template-columns:minmax(0,420px);justify-content:center}.loginBox{width:100%!important;max-width:420px;min-width:0}.loginBox *{min-width:0;overflow-wrap:anywhere}
+@media (pointer:coarse){#loginStep1{display:flex;flex-direction:column}#loginStep1>*{order:5}#loginStep1>h2,#loginStep1>h2+p{order:0}#waCodeForm{order:1;margin-top:4px}#waWait{order:2}#waQr{order:3}#loginStep1>.waSteps{order:4}#waCancel{order:6}}
 </style>
 </head>
 <body>
