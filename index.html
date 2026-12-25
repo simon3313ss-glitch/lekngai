@@ -584,7 +584,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 /* a line the calculator cannot read is boxed red on the photo, at its place, with its row number (ຜູ້ໃຊ້ 25/12) */
 .pcPhoto.small{position:relative!important}.pcMarks{position:absolute;pointer-events:none}.pcMarks span{position:absolute;left:0;right:0;border:2px solid #ff3b30;background:#ff3b3026;border-radius:6px;pointer-events:auto;cursor:pointer;animation:pcPulse 1.6s ease-in-out 3}.pcMarks b{position:absolute;left:-2px;top:-2px;background:#ff3b30;color:#fff;font-size:11px;line-height:16px;padding:0 5px;border-radius:6px 0 6px 0}@keyframes pcPulse{50%{background:#ff3b3055}}.pcLine.bad .pcStrip{outline:2px solid #ff3b30;outline-offset:-2px}/* the bottom menu sits on the screen's bottom and sides, no gap (ຜູ້ໃຊ້ 25/12) */.bottom{bottom:0!important;left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important;border-radius:0!important;border-width:1px 0 0!important;padding:4px 8px max(2px,calc(env(safe-area-inset-bottom) - 20px))!important;box-shadow:0 -6px 20px #0006!important}.photoCheck:not(.noPhoto) .pcLine>.pcPair>small,.photoCheck:not(.noPhoto) .pcLine small{display:none!important}
 </style>
-<style>/* notices at the top, under the phone's status bar (ຜູ້ໃຊ້ 25/12) */.notice{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;z-index:80!important}.notice.info{background:#1e8e4e!important}.notice.on{animation:toastTop .34s cubic-bezier(.2,1.3,.4,1)}@keyframes toastTop{from{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.94)}to{opacity:1;transform:translateX(-50%)}}</style><style>/* no bill count / total box in the chat (ຜູ້ໃຊ້ 25/12) */#chatTotals{display:none!important}</style><style>/* the bill table fitted whole sits in the middle, the card's own colour beside it, no white (ຜູ້ໃຊ້ 25/12) */#ledger .ledger{margin:0 auto}#ledger,#ledgerSummary{background:transparent!important;border-color:transparent!important}</style><style>/* no Excel A B C row and row numbers in the app's table (ຜູ້ໃຊ້ 25/12) */.ledger .xl{display:none!important}.drawPill{border:0;font:inherit;cursor:pointer}.drawPill::after{content:'';width:0;height:0;border:4px solid transparent;border-top-color:currentColor;margin:4px 0 0 2px}.drawPop .dpHead{padding:8px 10px 6px;font-size:12.5px;color:#aaa;white-space:normal;max-width:260px}.drawPop button small{color:#999;margin-left:auto}.drawPop button[aria-selected=true] small{color:inherit;opacity:.75}</style></head>
+<style>/* notices at the top, under the phone's status bar (ຜູ້ໃຊ້ 25/12) */.notice{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;z-index:80!important}.notice.info{background:#1e8e4e!important}.notice.on{animation:toastTop .34s cubic-bezier(.2,1.3,.4,1)}@keyframes toastTop{from{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.94)}to{opacity:1;transform:translateX(-50%)}}</style><style>/* no bill count / total box in the chat (ຜູ້ໃຊ້ 25/12) */#chatTotals{display:none!important}</style><style>/* the bill table fitted whole sits in the middle, the card's own colour beside it, no white (ຜູ້ໃຊ້ 25/12) */#ledger,#ledgerSummary{background:transparent!important;border-color:transparent!important;overflow:hidden!important;position:relative}#ledger>table,#ledgerSummary>table{transform-origin:0 0;margin:0!important;will-change:transform}</style><style>/* no Excel A B C row and row numbers in the app's table (ຜູ້ໃຊ້ 25/12) */.ledger .xl{display:none!important}.drawPill{border:0;font:inherit;cursor:pointer}.drawPill::after{content:'';width:0;height:0;border:4px solid transparent;border-top-color:currentColor;margin:4px 0 0 2px}.drawPop .dpHead{padding:8px 10px 6px;font-size:12.5px;color:#aaa;white-space:normal;max-width:260px}.drawPop button small{color:#999;margin-left:auto}.drawPop button[aria-selected=true] small{color:inherit;opacity:.75}</style></head>
 <body>
 <section class="loginScreen" id="signup" hidden><div class="loginBox"><div class="loginBrand"><span class="mark loginMark" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
 <form id="signStep1" class="form"><h2>ເຂົ້າສູ່ລະບົບ</h2><div><label for="signName">ຊື່ຂອງທ່ານ ຫຼື ຊື່ຮ້ານ</label><input id="signName" autocomplete="name" placeholder="ສົມໃຈ"></div><div id="signError" class="error" role="alert"></div><button class="primary" type="submit">ເຊື່ອມ WhatsApp ເພື່ອເຂົ້າລະບົບ</button><p class="loginFoot">ສະແກນ QR ດ້ວຍ WhatsApp ເບີທີ່ລູກຄ້າສົ່ງບິນມາຫາ · ເບີຂອງທ່ານມາຈາກ WhatsApp ເອງ</p></form>
@@ -3599,30 +3599,27 @@ function xlFreeze(t){if(!t||!t.offsetWidth)return;let top=0;for(const r of t.tHe
 for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!e.target.closest?.('#ledger,#ledgerSummary'))e.preventDefault()},{passive:false});
 // zoom the table (ຜູ້ໃຊ້ 25/12): − / + buttons, two-finger pinch, trackpad pinch (ctrl + wheel); kept on this phone
 // pinch to zoom, the bill table and the summary each on their own, kept on this phone (no − / + buttons: ຜູ້ໃຊ້ 25/12)
-// both tables open fitted (null = fit) until pinched, and fit again each time the page opens (ຜູ້ໃຊ້ 25/12):
-// the bill table whole, width and height; the summary as wide as its box. The fitted size is also the smallest a pinch goes,
-// the box keeps its fitted height (zooming in scrolls inside it), and a pinch zooms toward the fingers
-var zoomOf={ledger:null,ledgerSummary:null},fitZ={};
-function zoomSize(id){const box=$(id),t=box.querySelector('table'),w=box.clientWidth-2;if(!t||w<=0)return null;const z=t.style.zoom;t.style.zoom=1;const r=t.getBoundingClientRect();t.style.zoom=z;if(!r.width)return null;const mh=parseFloat(getComputedStyle(box).maxHeight)||innerHeight;return {fit:w/r.width,all:Math.min(w/r.width,(mh-2)/r.height)}}
-function zoomFit(id){const b=$(id),t=b.querySelector('table');b.style.height='';const sz=zoomSize(id);if(!sz)return null;
- // what the phone really drew decides (an iPhone keeps text larger, a late font widens cells): shrink until nothing spills
- let v=Math.floor(Math.max(.1,id==='ledger'?sz.all:sz.fit)*100)/100;t.style.zoom=v;
- for(let k=0;k<6;k++){const o=Math.max(b.scrollWidth/b.clientWidth,id==='ledger'?b.scrollHeight/b.clientHeight:1);if(o<=1.004||v<=.1)break;v=Math.max(.1,Math.floor(v/o*100)/100);t.style.zoom=v}
- b.style.height=b.offsetHeight+'px';return fitZ[id]=v}
-function tableZoom(z,id='ledger',cx,cy){const b=$(id),t=b.querySelector('table');if(!t)return;
- if(z==null){if(zoomOf[id]==null||fitZ[id]==null)zoomFit(id);if(zoomOf[id]!=null)t.style.zoom=zoomOf[id];return}
- const lo=fitZ[id]??zoomFit(id)??.1,old=parseFloat(t.style.zoom)||lo,v=Math.min(Math.max(3,lo),Math.max(lo,Math.round(z*100)/100));
- if(v===old)return;zoomOf[id]=v<=lo?null:v;
- // the point under the fingers stays under them
- const r=b.getBoundingClientRect(),x=cx??r.left+r.width/2,y=cy??r.top+r.height/2,t0=t.getBoundingClientRect(),fx=(x-t0.left)/t0.width,fy=(y-t0.top)/t0.height;
- t.style.zoom=v;const t1=t.getBoundingClientRect();b.scrollLeft+=t1.left+fx*t1.width-x;b.scrollTop+=t1.top+fy*t1.height-y}
+// zoom like a photo (ຜູ້ໃຊ້ 25/12): the table is laid out once and only scaled and moved (transform), so nothing in it reflows or shifts.
+// It opens fitted (the bill table whole, the summary as wide as its box) and never goes smaller; a pinch zooms toward the fingers,
+// one finger moves it while zoomed in; the box keeps its fitted size. Fitted again each time the page opens.
+var zoomOf={ledger:null,ledgerSummary:null},zv={};
+function zoomFit(id){const b=$(id),t=b.querySelector('table');if(!t)return null;b.style.height='';t.style.transform='none';const w=b.clientWidth,tw=t.offsetWidth,th=t.offsetHeight;if(!w||!tw||!th)return null;
+ const mh=id==='ledger'?parseFloat(getComputedStyle(b).maxHeight)||innerHeight:Infinity,f=Math.min(w/tw,(mh-2)/th);b.style.height=Math.ceil(th*f)+'px';return {f,tw,th}}
+function zoomPut(id){const b=$(id),t=b.querySelector('table'),z=zv[id];if(!t||!z)return;const w=b.clientWidth,h=b.clientHeight,sw=z.tw*z.s,sh=z.th*z.s;
+ z.x=sw<=w?(w-sw)/2:Math.min(0,Math.max(w-sw,z.x));z.y=sh<=h?(h-sh)/2:Math.min(0,Math.max(h-sh,z.y));
+ t.style.transform='translate('+z.x+'px,'+z.y+'px) scale('+z.s+')';const on=z.s>z.f*1.002;b.style.touchAction=on?'none':'';b.classList.toggle('zoomed',on)}
+function tableZoom(z,id='ledger',cx,cy){const b=$(id);if(z==null){const k=zoomFit(id);if(!k)return;const o=zv[id];zv[id]={...k,s:Math.max(k.f,zoomOf[id]??0),x:o?.x||0,y:o?.y||0};return zoomPut(id)}
+ const o=zv[id];if(!o)return;const s=Math.min(Math.max(4,o.f*4),Math.max(o.f,z));if(s===o.s)return;const r=b.getBoundingClientRect(),px=(cx??r.left+r.width/2)-r.left,py=(cy??r.top+r.height/2)-r.top;
+ o.x=px-(px-o.x)*s/o.s;o.y=py-(py-o.y)*s/o.s;o.s=s;zoomOf[id]=s>o.f*1.002?s:null;zoomPut(id)}
 document.fonts?.ready.then(()=>{for(const id in zoomOf)if(zoomOf[id]==null)tableZoom(null,id)});
 addEventListener('resize',()=>{for(const id in zoomOf)if(zoomOf[id]==null)tableZoom(null,id)});
-for(const id of ['ledger','ledgerSummary']){let d0=0,z0=1;const el=$(id),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=(t,k)=>(t[0][k]+t[1][k])/2;
- el.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=parseFloat(el.querySelector('table')?.style.zoom)||1}},{passive:true});
- el.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();tableZoom(z0*dist(e.touches)/d0,id,mid(e.touches,'clientX'),mid(e.touches,'clientY'))}},{passive:false});
- el.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
- el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();tableZoom((parseFloat(el.querySelector('table')?.style.zoom)||1)*Math.exp(-e.deltaY/200),id,e.clientX,e.clientY)},{passive:false})}
+for(const id of ['ledger','ledgerSummary']){let d0=0,z0=1,last=null;const el=$(id),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>t.length>1?[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2]:[t[0].clientX,t[0].clientY];
+ el.addEventListener('touchstart',e=>{last=mid(e.touches);if(e.touches.length===2){d0=dist(e.touches);z0=zv[id]?.s||1}},{passive:true});
+ el.addEventListener('touchmove',e=>{const z=zv[id];if(!z)return;const m=mid(e.touches);
+  if(e.touches.length===2&&d0){e.preventDefault();z.x+=m[0]-last[0];z.y+=m[1]-last[1];tableZoom(z0*dist(e.touches)/d0,id,m[0],m[1]);zoomPut(id)}
+  else if(e.touches.length===1&&zoomOf[id]!=null){e.preventDefault();z.x+=m[0]-last[0];z.y+=m[1]-last[1];zoomPut(id)}last=m},{passive:false});
+ el.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0;if(e.touches.length)last=mid(e.touches)});
+ el.addEventListener('wheel',e=>{const z=zv[id];if(!z)return;if(e.ctrlKey){e.preventDefault();tableZoom(z.s*Math.exp(-e.deltaY/200),id,e.clientX,e.clientY)}else if(zoomOf[id]!=null){e.preventDefault();z.x-=e.deltaX;z.y-=e.deltaY;zoomPut(id)}},{passive:false})}
 const fzObs=new ResizeObserver(es=>es.forEach(e=>xlFreeze(e.target.querySelector('table'))));
 // Excel's frame: a grey A B C row on top and a row number before every row
 function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows=[...t.rows],cols=Math.max(...rows.filter(r=>r.parentElement.tagName!=='THEAD').map(r=>[...r.cells].reduce((n,c)=>n+c.colSpan,0)),1);
@@ -3630,7 +3627,7 @@ function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows
  xlCols(t);
  const h=t.tHead||t.createTHead(),top=h.insertRow(0);top.innerHTML='<th class="xl"></th>'+Array.from({length:cols},(_,i)=>'<th class="xl">'+(i<26?String.fromCharCode(65+i):'A'+String.fromCharCode(39+i))+'</th>').join('')}
 // the picture is taken with the table scrolled to its start (frozen cells would be drawn out of place)
-function tableJpeg(){const L=$('ledger'),sx=L.scrollLeft,sy=L.scrollTop,t=L.querySelector('table'),z=t?.style.zoom;if(t)t.style.zoom=1;L.scrollLeft=0;L.scrollTop=0;const p=tableJpeg0();if(t)t.style.zoom=z;L.scrollLeft=sx;L.scrollTop=sy;return p}// zoom 1: the picture is the same whatever the screen zoom
+function tableJpeg(){const ts=[...document.querySelectorAll('#ledger table,#ledgerSummary table')],keep=ts.map(t=>t.style.transform);ts.forEach(t=>t.style.transform='none');const p=tableJpeg0();ts.forEach((t,i)=>t.style.transform=keep[i]);return p}// zoom 1: the picture is the same whatever the screen zoom
 // the picture leaves out the A B C / 1 2 3 guides (class xl), and puts each text where the page itself laid it out: iPhone measures Lao
 // text in a canvas as nearly no width, so right or centred text drawn by the canvas began at the edge or middle and ran out (user 25/12)
 const cellsBox=tb=>{let l=1e9,t=1e9,r=-1e9,b=-1e9;for(const c of tb.querySelectorAll('th,td'))if(!c.classList.contains('xl')){const q=c.getBoundingClientRect();l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)}return {left:l,top:t,width:Math.max(0,r-l),height:Math.max(0,b-t)}};
@@ -4173,7 +4170,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1641';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1649';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
