@@ -459,7 +459,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledgerSummary th.fxTitle{background:#0d0d0d!important;color:#fff!important;font-size:14px;text-align:center}#ledgerSummary th.fxHead{background:#4a4a4a!important;color:#f5f5f5!important}
 #ledgerSummary th.fxKip{background:#4a4a4a!important;color:#f5f5f5!important}#ledgerSummary th.fxThb{background:#262626!important;color:#f5f5f5!important}
 #ledgerSummary td.fx{border-left:1px solid #e2e2e2!important}#ledgerSummary td.fxNet{font-weight:700!important;font-size:14px;border-top:2px solid #4a4a4a!important;border-bottom:2px solid #4a4a4a!important}
-#ledgerSummary tr.fxGap td:not(.xl){background:#fff!important;border-left:0;border-right:0;height:14px;padding:0}
+#ledgerSummary tr.fxGap td:not(.xl){background:transparent!important;border-left:0;border-right:0;height:14px;padding:0}
 /* table heads yellow (ຜູ້ໃຊ້ 24/12): ລຳດັບ, each draw, ຊື້ / ຖືກ, the ສະຫຼຸບ title; draws alternate two yellows */
 #ledger thead th.cOrd,#ledger thead tr:nth-child(2) th.gA{background:#f5c518!important;color:#0d0d0d!important}
 #ledger thead tr:nth-child(2) th.gB{background:#ffd84d!important;color:#0d0d0d!important}
@@ -473,7 +473,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledgerSummary tr.fxGap td:not(.xl){border-left-color:transparent!important;border-right-color:transparent!important}
 /* even cells, no taller or wider than they need (ຜູ້ໃຊ້ 24/12): every ຊື້ / ຖືກ column one width, bill rows as low as the footer's; ສະຫຼຸບ: label, ກີບ, ບາດ one width each */
 #ledger .ledger{width:max-content;min-width:0}
-#ledger .ledger tbody td:not(.xl):not(.cOrd),#ledger .ledger tfoot td:not(.xl):not(.cOrd),#ledger .ledger th.minor{width:64px;min-width:64px;max-width:64px}
+#ledger .ledger tbody td:not(.xl):not(.cOrd),#ledger .ledger tfoot td:not(.xl):not(.cOrd),#ledger .ledger th.minor{--w:calc(var(--cw,3) * .62rem + 22px);width:var(--wpx,var(--w));min-width:var(--wpx,var(--w));max-width:var(--wpx,var(--w));font-variant-numeric:tabular-nums}
 #ledger .ledger tbody td,#ledger .ledger tfoot td{height:34px;padding-top:4px;padding-bottom:4px}
 #ledger .ledger tbody td button{min-height:0!important;height:auto;padding:0}
 /* ສະຫຼຸບ as wide as its words (ຜູ້ໃຊ້ 24/12): ກີບ and ບາດ one width, the label only as wide as its longest word, wrapping on a narrow phone */
@@ -3490,7 +3490,7 @@ function renderLedger(){
  for(let i=0;i<max;i++){html+='<tr><td>'+(i+1)+'</td>'+groups.map(g=>{const b=g.bills[i];const blank='<td></td><td></td>',t=T(g);if(!b)return blank+(t?blank:'');const f=b.thb?fmtB:fmt,tot=b.setTotal??b.total,pz=shownPrize(b,g.summary),inp=(k,v,on)=>'<input class="cellIn'+(on?' edited':'')+'" inputmode="decimal" data-cell="'+k+'" data-bill="'+b.no+'" value="'+(b.thb?v:v/1000)+'" aria-label="'+(k==='setTotal'?'ຊື້':'ຖືກ')+' ບິນ '+(i+1)+'">',pair=cellEdit?'<td><div class="cellDelWrap">'+inp('setTotal',tot,b.setTotal!=null)+'<button class="cellDel" type="button" data-cell-del="'+b.no+'" aria-label="ລົບບິນ '+(i+1)+'" title="ລົບບິນ">'+icon('trash')+'</button></div></td><td>'+(g.draw.result?inp('setPrize',pz,b.setPrize!=null):'')+'</td>':'<td class="'+(b.setTotal!=null?'edited':'')+'"><button data-origin="'+b.no+'" title="'+esc(b.name)+'">'+f(tot)+'</button></td><td class="'+(pz?'won ':'')+(b.setPrize!=null?'edited':'')+'">'+(g.draw.result?(pz?(b.setPrize==null&&wonKinds(b,g))||f(pz):''):'')+'</td>';return b.thb?blank+pair:pair+(t?blank:'')}).join('')+'</tr>'}
  const dash=(v,f)=>v===''?'':v?f(v):'-';
  html+='</tbody><tfoot>'+footRows(groups).map((row,ri,all)=>'<tr style="--g:#'+grayOf(ri,all.length)+'"><td class="fx fx-'+row.k+(ri===0?' fxTop':'')+(ri===all.length-1?' fxBot':'')+'">'+esc(row.label)+'</td>'+groups.map(g=>[false,...(T(g)?[true]:[])].map(t=>{const[a,b]=row.cells(g,t),f=t?fmtB:fmt,c='fx fx-'+row.k+(ri===0?' fxTop':'')+(ri===all.length-1?' fxBot':'');return '<td class="'+c+'">'+dash(a,f)+'</td><td class="'+c+(row.red?' fxRed':'')+'">'+(b===''?'':f(b))+'</td>'}).join('')).join('')+'</tr>').join('')+'</tfoot></table>';
- $('ledger').innerHTML=html;tableZoom();xlFrame($('ledger'));xlFreeze($('ledger').querySelector('table'));fzObs.observe($('ledger'));
+ $('ledger').innerHTML=html;cellW($('ledger'));tableZoom();xlFrame($('ledger'));xlFreeze($('ledger').querySelector('table'));fzObs.observe($('ledger'));
  const settled=groups.filter(g=>g.draw.result).reduce((n,g)=>n+g.summary.sales,0);
  const settledT=groups.filter(g=>g.draw.result).reduce((n,g)=>n+(g.summary.thb?.sales||0),0);
  const S=sumRows(groups,sum),N=S.net,TB=hasThb(groups),cus=TB?[['ກີບ',0],['ບາດ',1]]:[['ກີບ',0]]; // a ບາດ column only when some bill is in baht (ຜູ້ໃຊ້ 24/12)
@@ -3603,7 +3603,11 @@ for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{
 // It opens fitted (the bill table whole, the summary as wide as its box) and never goes smaller; a pinch zooms toward the fingers,
 // one finger moves it while zoomed in; the box keeps its fitted size. Fitted again each time the page opens.
 var zoomOf={ledger:null,ledgerSummary:null},zv={};
-function zoomFit(id){const b=$(id),t=b.querySelector('table');if(!t)return null;b.style.height='';t.style.transform='none';const w=b.clientWidth,tw=t.offsetWidth,th=t.offsetHeight;if(!w||!tw||!th)return null;
+// every ກີບ / ຖືກ / ບາດ cell one width: wide enough for a 3-digit number always, wider for all when a longer number comes (ຜູ້ໃຊ້ 25/12)
+function cellW(box){const t=box.querySelector('table');if(!t)return;let n=3;for(const c of t.querySelectorAll('tbody td:not(.xl):not(.cOrd),tfoot td:not(.xl):not(.cOrd)')){const v=c.textContent.trim();if(/^[\d,.\-−]+$/.test(v))n=Math.max(n,v.length)}t.style.setProperty('--cw',n);
+ // a draw's head can be wider than its columns and stretch them: all columns take the widest one
+ t.style.removeProperty('--wpx');const cs=[...t.querySelectorAll('th.minor')],w=Math.max(0,...cs.map(c=>c.getBoundingClientRect().width));if(w&&!t.style.transform)t.style.setProperty('--wpx',Math.ceil(w)+'px')}
+function zoomFit(id){const b=$(id),t=b.querySelector('table');if(!t)return null;b.style.height='';t.style.transform='';if(id==='ledger')cellW(b);t.style.transform='none';const w=b.clientWidth,tw=t.offsetWidth,th=t.offsetHeight;if(!w||!tw||!th)return null;
  const mh=id==='ledger'?parseFloat(getComputedStyle(b).maxHeight)||innerHeight:Infinity,f=Math.min(w/tw,(mh-2)/th);b.style.height=Math.ceil(th*f)+'px';return {f,tw,th}}
 function zoomPut(id){const b=$(id),t=b.querySelector('table'),z=zv[id];if(!t||!z)return;const w=b.clientWidth,h=b.clientHeight,sw=z.tw*z.s,sh=z.th*z.s;
  z.x=sw<=w?(w-sw)/2:Math.min(0,Math.max(w-sw,z.x));z.y=sh<=h?(h-sh)/2:Math.min(0,Math.max(h-sh,z.y));
@@ -4170,7 +4174,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1649';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1652';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
