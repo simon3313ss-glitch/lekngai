@@ -3799,6 +3799,7 @@ function renderChatMessages(){
  // to the newest message only when the chat is opened, or a new message comes while at the bottom; working a bill out stays where it is (ຜູ້ໃຊ້ 25/12)
  const cnt=chatExamples.filter(m=>m.name===activeChat).length,opened=chatLast.name!==activeChat,atEnd=innerHeight+scrollY>=document.documentElement.scrollHeight-160,toEnd=opened||(cnt>chatLast.n&&atEnd);chatLast={name:activeChat,n:cnt};
  const keep=toEnd?null:[...$('chatMessages').children].find(a=>a.getBoundingClientRect().bottom>90),keepId=keep?.dataset.mid,keepTop=keep?.getBoundingClientRect().top;
+ {const c=customers.find(x=>x.name===activeChat);for(const m of chatExamples)if(m.name===activeChat&&m.kind==='text'&&!m.me&&m.id.startsWith('wa-')&&m.kindOf!==m.text){m.kindOf=m.text;const k=msgKind(c,m.text);if(k.kind==='bill')Object.assign(m,{kind:'bill',draw:k.draw})}}// messages kept from before this rule
  $('chatMessages').innerHTML=chatExamples.filter(m=>m.name===activeChat).map(m=>msgDeco(m,(m=>{
   if(m.kind==='result')return '<article class="chatbubble"><span class="pill">ຜົນຫວຍ · '+flagIcon('th')+' 14:30</span><div class="resultPreview">ຜົນຫວຍໄທ<strong>'+esc(m.text)+'</strong></div><button class="secondary" data-chat-result="'+m.id+'">ເບິ່ງຜົນຫວຍ</button><small> '+esc(m.time)+'</small></article>';
   if(m.kind==='photo'&&!m.checked&&!bills.some(b=>b.messageId===m.id))return '<article class="chatBill"><div class="statusLine"><span class="status">'+icon('camera')+' ອ່ານຈາກຮູບແລ້ວ · ລໍກວດ</span><span class="pill">'+flagIcon(draws.find(x=>x.name===m.draw)?.flag)+' '+esc(m.draw)+'</span></div>'+renderAttachment(m.file)+'<div class="chatText">'+esc(m.text)+'</div><button class="primary" data-photo-check="'+m.id+'">'+icon('search')+' ກວດບິນຮູບ</button><small>'+esc(m.time)+'</small></article>';
@@ -4115,8 +4116,13 @@ function takeMsg0(m){const ph=m.group?'':m.peer||(!m.me&&m.from)||(String(m.jid)
   if(md.ok)api('/api/media/'+m.id).then(r=>r.blob()).then(b=>{x.file={name:md.name||label+'.'+((b.type.split('/')[1]||'bin').split(/[;+]/)[0].replace('mpeg','mp3').replace('quicktime','mov')),type:b.type||md.mime,size:b.size,url:URL.createObjectURL(b)};if(activeChat===c.name)renderChatMessages()}).catch(()=>{});return}
  if(m.me){chatExamples.push({id,name:c.name,kind:'text',me:true,text:m.text,time,from:''});return}
  // its draw: the draw the bill names, else the first draw this customer buys (shown on the bill, the seller checks it)
- const sells=c.sellList||c.sells||[],d0=draws.find(d=>sells.includes(d.name))||draws[0],r=compute(m.text,d0.name),key=r.billDraws?.[0],d=(key&&(draws.find(x=>x.name===key)||draws.find(x=>drawKey(x.name)===key)))||d0;
- chatExamples.push({id,name:c.name,kind:r.totalBet>0||/\d{2,}\s*[=×x*]\s*\d/i.test(m.text)?'bill':'text',draw:d.name,text:m.text,time,from})}
+ const k=msgKind(c,m.text);chatExamples.push({id,name:c.name,kind:k.kind,draw:k.draw,text:m.text,time,from})}
+// a customer's message is a bill (with ໄລ່ບິນ) when it reads, or when a line does not read and it has bet-like numbers: the seller can then fix it (ຜູ້ໃຊ້ 25/12).
+// Talk stays talk: lines the calculator skips (greetings, thanks, waiting), a phone number, a time, 555, paying.
+// Its draw: the draw the bill names, else the first draw this customer buys (shown on the bill, the seller checks it)
+function msgKind(c,text){const sells=c?.sellList||c?.sells||[],d0=draws.find(d=>sells.includes(d.name))||draws[0],r=compute(text,d0.name),key=r.billDraws?.[0],d=(key&&(draws.find(x=>x.name===key)||draws.find(x=>drawKey(x.name)===key)))||d0;
+ const t=String(text||'').trim(),talk=/^[\d\s+()-]{9,}$/.test(t)&&t.replace(/\D/g,'').length>=8||/^\d{1,2}[:.]\d{2}(\s*ໂມງ)?$/.test(t)||/^5{3,}$/.test(t)||/ໂອນ|ຈ່າຍ|ບັນຊີ|ຄ່າ|ມື້ນີ້|ມື້ວານ|ມື້ອື່ນ|ວັນທີ/.test(t);
+ const bill=r.totalBet>0||/\d{2,}\s*[=×x*]\s*\d/i.test(t)||(r.errors.length>0&&!talk&&/(^|\D)\d{2,4}(?!\d)/.test(t));return {kind:bill?'bill':'text',draw:d.name}}
 // a reply the seller types: sent from their own WhatsApp only when they press ສົ່ງ
 $('chatSendText').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'});
 $('chatSend').onsubmit=async e=>{e.preventDefault();const t=$('chatSendText').value.trim(),c=customers.find(x=>x.name===activeChat);if(!t||!c)return;
@@ -4133,7 +4139,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1525';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1530';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
