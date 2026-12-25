@@ -3902,11 +3902,13 @@ const pcBusy=(t,wait)=>{$('pcLines').innerHTML='<p class="pcBusy'+(wait?' wait':
 $('billPhoto').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!f.type.startsWith('image/'))return;
  readPhoto({id:'billPhoto',calc:true,name:'',kind:'photo',draw:$('draw').value,text:'',file:{name:f.name,type:f.type,url:URL.createObjectURL(f)}},f)};
 // a photo a customer sent in the chat: read the same way, then it waits in the chat as a photo bill to check (ກວດບິນຮູບ)
-async function readPhoto(m,f,done){openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);
+// closing the photo check stops its reading on the Mac too (ຜູ້ໃຊ້ 25/12: never two readings at once, none left running)
+let pcStop=null;$('photoCheck').addEventListener('close',()=>{pcStop?.abort();pcStop=null});
+async function readPhoto(m,f,done){openPhotoCheck(m);pcBusy('ກຳລັງອ່ານຮູບບິນ…',true);pcStop?.abort();const ac=pcStop=new AbortController();
  const still=()=>pcMsg===m&&$('photoCheck').open;
  try{const sm=await shrink(f);m.file.w=sm.w;m.file.h=sm.h;pcImg.set(m,sm.data);
   if(!READER_URL){if(still())pcBusy('ຍັງບໍ່ໄດ້ເຊື່ອມບ່ອນອ່ານຮູບ (ເຊີບເວີ) · ເຊື່ອມແລ້ວ ລະບົບຈະອ່ານບິນໃຫ້ເອງ');return}
-  const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});
+  if(ac.signal.aborted)return;const r=await fetch(READER_URL,{method:'POST',signal:ac.signal,headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:sm.data,media_type:'image/jpeg'})});if(pcStop===ac)pcStop=null;
   const j=await r.json().catch(()=>({}));if(!still())return;
   if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':j.error&&r.status===422?j.error:'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
   // numbers under one long line with one price ("56.96.26=10"): one row each, the same price (each is its own bet already), so each is checked against the photo
@@ -4006,7 +4008,7 @@ function pcRead(){setTimeout(pcSeenCount);const rows=[...$('pcLines').querySelec
 // where each row is in the photo (ຜູ້ໃຊ້ 25/12: a red frame round what does not read): asked once, only when a row does not read; the frames come a few seconds after
 const pcImg=new WeakMap(),pcAsked=new WeakSet();
 async function pcLocate(m){if(!m||m.boxes||pcAsked.has(m)||!pcImg.has(m)||!READER_URL)return;pcAsked.add(m);const h=m.file.h,w=m.file.w;
- try{const r=await fetch(READER_URL,{method:'POST',headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:pcImg.get(m),media_type:'image/jpeg',lines:[...$('pcLines').querySelectorAll('.pcLine input')].map(x=>x.value)})}),j=await r.json();
+ const ac=pcStop=new AbortController();try{const r=await fetch(READER_URL,{method:'POST',signal:ac.signal,headers:{'content-type':'text/plain','ngrok-skip-browser-warning':'1',Authorization:'Bearer '+token},body:JSON.stringify({image:pcImg.get(m),media_type:'image/jpeg',lines:[...$('pcLines').querySelectorAll('.pcLine input')].map(x=>x.value)})}),j=await r.json();
   if(!Array.isArray(j.boxes))return;m.boxes=j.boxes.map(b=>{if(!b)return null;const t=Math.max(0,b[1]-1.5),u=Math.min(100,b[3]+1.5);return[t/100*h,(u-t)/100*h,b[0]/100*w,(b[2]-b[0])/100*w]});if(pcMsg===m&&$('photoCheck').open)pcMarks()}catch(_){}}
 $('pcLines').oninput=pcRead;
 // the unread rows' places on the photo (only when the reader said where each line is); tap one: its row to fix
@@ -4251,7 +4253,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.2330';$('appBuild').textContent=BUILD;
+const BUILD='20261225.2337';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
