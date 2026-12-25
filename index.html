@@ -3559,11 +3559,10 @@ const fileBase=()=>{const v=$('ledgerCustomer').value;return 'ສະຫຼຸບ
 // a phone or computer that downloads by itself (Android, Windows, Mac): saved to the device's Downloads at once, then one short note.
 // iPhone / iPad: a web page cannot save into Photos or Files by itself; the share sheet is the shortest way (Save Image / Save to Files)
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-// open: an Excel file on a phone goes to the phone's open-with menu, which lists the apps it has (Excel, Numbers, Google Sheets, WPS…):
-// a web page cannot start an app with a file by itself (user 25/12)
-const isPhone=isIOS||/Android/i.test(navigator.userAgent);
-async function saveBlob(blob,name,msg,plain,open){
- if((isIOS&&!plain)||(open&&isPhone)){const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});if(msg)toast(msg);return}catch(e){if(e.name==='AbortError')return}}
+// plain: straight download. Excel goes this way (user 25/12): iPhone then opens it to look at, as WhatsApp does, with the share
+// button there to open it in Excel, Numbers or another app; Android saves it and offers to open it
+async function saveBlob(blob,name,msg,plain){
+ if(isIOS&&!plain){const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});if(msg)toast(msg);return}catch(e){if(e.name==='AbortError')return}}
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.dataset.raw=1;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);if(msg)toast(msg)}
 // a photo or file saved from the chat goes the same way
 document.addEventListener('click',e=>{const a=e.target.closest('a[download]');if(!a||a.dataset.raw||!/^(blob|data):/.test(a.href))return;e.preventDefault();fetch(a.href).then(r=>r.blob()).then(b=>saveBlob(b,a.download||'file',/^image\//.test(b.type)?'ໂຫຼດຮູບເຂົ້າເຄື່ອງແລ້ວ':'ໂຫຼດໄຟລ໌ເຂົ້າເຄື່ອງແລ້ວ')).catch(()=>toast('ໂຫຼດບໍ່ໄດ້'))});
@@ -3618,7 +3617,7 @@ async function pdfOf(img){const jpg=new Uint8Array(await img.blob.arrayBuffer())
  const x=len;put('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');
  return new Blob(parts,{type:'application/pdf'})}
 const needTable=()=>{if(!$('ledger').querySelector('table')||!bills.length){toast('ຍັງບໍ່ມີບິນໃນຕາຕະລາງ');return false}return true};
-$('downloadExcel').onclick=()=>{saveBlob(new File([buildLedgerWorkbook($('ledgerCustomer').value)],fileBase()+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fileBase()+'.xlsx','ໂຫຼດ Excel ແລ້ວ',false,true)};
+$('downloadExcel').onclick=()=>{saveBlob(new File([buildLedgerWorkbook($('ledgerCustomer').value)],fileBase()+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fileBase()+'.xlsx','ໂຫຼດ Excel ແລ້ວ',true)};
 $('downloadJpg').onclick=async()=>{if(!needTable())return;const i=await tableJpeg();if(!i)return toast('ສ້າງຮູບບໍ່ໄດ້');saveBlob(i.blob,fileBase()+'.jpg','ໂຫຼດຮູບເຂົ້າເຄື່ອງແລ້ວ')};
 $('downloadPdf').onclick=async()=>{if(!needTable())return;const i=await tableJpeg();if(!i)return toast('ສ້າງ PDF ບໍ່ໄດ້');saveBlob(await pdfOf(i),fileBase()+'.pdf','ໂຫຼດ PDF ເຂົ້າເຄື່ອງແລ້ວ')};
 // all three as three files, no zip (user 25/12): iPhone gets them in one share sheet, other devices download them one after another
@@ -4020,7 +4019,7 @@ async function pollMsgs(){clearTimeout(msgTimer);if(!token)return;if(!document.h
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs()});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1307';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1316';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
