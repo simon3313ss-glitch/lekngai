@@ -4219,7 +4219,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.2148';$('appBuild').textContent=BUILD;
+const BUILD='20261225.2150';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
@@ -4273,7 +4273,7 @@ $('billPaste').onclick=pasteBill;$('billClear').onclick=clearBill;
 // ຈ່າຍ Pro (ຜູ້ໃຊ້ 25/12): the owner's QR, the slip sent to the server, the owner approves it on the phone; Pro then opens by itself
 async function payShow(go){if(!token)return;const b=$('payBox');let j;try{j=await (await api('/api/pay')).json()}catch(e){b.hidden=true;return}b.hidden=false;
  const until=j.until&&Date.parse(j.until)>Date.now()?new Date(j.until).toLocaleDateString('en-GB'):'',wait=j.last?.status==='wait',st=$('payState');
- $('payPrice').innerHTML=j.price?j.price.toLocaleString('en-US')+' <small>ກີບ</small>':'';$('payDays').textContent=j.days?j.days+' ມື້'+(until?' · ຈ່າຍຕໍ່ ນັບຕໍ່ຈາກວັນໝົດອາຍຸ':''):'';
+ if(j.price)document.querySelector('[data-plan="Pro"] .price').textContent=j.price.toLocaleString('en-US');$('payPrice').innerHTML=j.price?j.price.toLocaleString('en-US')+' <small>ກີບ</small>':'';$('payDays').textContent=j.days?j.days+' ມື້'+(until?' · ຈ່າຍຕໍ່ ນັບຕໍ່ຈາກວັນໝົດອາຍຸ':''):'';
  $('payQrWrap').hidden=$('paySteps').hidden=!j.ready||wait;$('paySlipBtn').hidden=!j.ready||wait;$('payInfo').textContent=j.ready?'':'ຍັງບໍ່ເປີດຮັບເງິນໃນແອັບ · ຕິດຕໍ່ຜູ້ດູແລ';
  if(j.ready&&!$('payQr').src)try{const u=URL.createObjectURL(await (await api('/api/pay/qr')).blob());$('payQr').src=$('paySave').href=u}catch(e){$('payQrWrap').hidden=true}
  const t=wait?['wait','ສົ່ງສະລິບແລ້ວ · ລໍຜູ້ດູແລກວດ']:until?['ok','Pro ເຖິງ '+until]:j.last?.status==='no'?['no','ສະລິບກ່ອນໜ້າ ຜູ້ດູແລບໍ່ອະນຸມັດ · ກວດແລ້ວສົ່ງໃໝ່ໄດ້']:null;
