@@ -608,9 +608,14 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
  #chatDetail .chatSend .primary{height:42px;min-width:64px;border-radius:21px;padding:0 16px}
  #chatMessages .chatbubble{max-width:80%;margin-top:4px;margin-bottom:4px;border-radius:16px}
  #chatMessages .chatbubble:not(.out){border-bottom-left-radius:6px}#chatMessages .chatbubble.out{border-bottom-right-radius:6px}
- #chatMessages .chatBill{width:min(86%,340px)!important;min-width:0!important;max-width:86%!important;margin-top:8px!important;margin-bottom:8px!important;padding:11px 13px 9px!important;border-radius:4px 16px 16px 4px}
+ #chatMessages .chatBill{width:fit-content!important;min-width:min(220px,86%)!important;max-width:86%!important;margin-top:10px!important;margin-bottom:10px!important;padding:11px 13px 9px!important;border-radius:4px 16px 16px 4px}
  #chatMessages .chatBill .primary{min-height:42px;margin-top:4px}
- #chatMessages .chatBill .statusLine{margin-bottom:6px}
+ #chatMessages .chatBill .statusLine{margin-bottom:6px;gap:12px}
+ /* a short message: the time sits at the end of its line, as in WhatsApp, so the bubble is no wider or taller than it needs (ຜູ້ໃຊ້ 25/12) */
+ #chatMessages .chatbubble{display:flow-root}#chatMessages .chatbubble .msgTime{display:inline-block;float:right;margin:7px 0 -3px 10px}
+ /* a reaction hangs below its message: room for it, so the next message never covers it */
+ #chatMessages article:has(>.msgReacts){margin-bottom:24px!important}
+ #chatMessages .msgReacts{bottom:-17px;left:10px!important;right:auto!important;z-index:1}
 }
 </style></head>
 <body>
@@ -4202,7 +4207,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1702';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1707';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
