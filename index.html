@@ -423,7 +423,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .custInfo{color:#cfcfcf!important;font-size:12.5px}
 .custRates,.custSells{border:1px solid #333;border-radius:12px;padding:10px;margin:10px 0 0;display:grid;gap:8px}.custRates{grid-template-columns:repeat(3,minmax(0,1fr))}.custRates legend,.custSells legend{padding:0 6px;font-size:13px;color:#bbb}
 .custRates label{font-size:12px;color:#bbb;display:grid;gap:4px}.custRates input{width:100%;min-width:0}
-.custSells{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.custSells label{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:14px;line-height:1.3}.custSells input{width:20px!important;height:20px;flex:none;margin:0}
+.custSells{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.custSells label{display:flex;align-items:center;justify-content:flex-start;gap:8px;font-size:14px;line-height:1.3}.custSells input{width:20px!important;height:20px;flex:none;margin:0}
 #cdPhoneRow[hidden]{display:none}#custDlgRen>*+*{margin-top:8px}
 .chatInfo{display:block;margin-top:8px;font-size:13px;color:#cfcfcf}.chatInfo div{display:flex;gap:8px}.chatInfo>div>span{color:#999;flex:none;min-width:72px}.chatInfo b{font-weight:600;color:#e8e8e8;overflow-wrap:anywhere}
 .sellFlags,.chatInfo b:has(.flagIcon){display:inline-flex;gap:5px;align-items:center;vertical-align:middle}.sellFlags .flagIcon{width:22px;height:15px}
@@ -502,6 +502,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 #ledgerSummary table.ledger{width:auto!important}#ledgerSummary .ledger :is(td,th):nth-child(2):not(.fxTitle){width:150px!important;min-width:150px!important}#ledgerSummary .ledger :is(td,th):nth-child(n+3):not(.xl),#ledgerSummary .ledger :is(td,th):nth-child(3):last-child{width:120px!important;min-width:120px!important}
 #ledgerSummary td.fxNet{font-size:15px}
 #ledgerSummary .ledger .xl{width:32px!important}#ledgerSummary thead tr:first-child .xl:nth-child(n+2){width:auto!important}
+/* ຫວຍທີ່ຂາຍ: each name with its ✕, a box to type a new one (25/12) */
+.sellItem{display:flex;align-items:center;gap:4px;min-width:0}.sellItem label{flex:1;min-width:0}.sellDel{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:8px;color:#ff7a6b}.sellDel .icon{width:16px;height:16px}
+.sellAdd{grid-column:1/-1;display:flex;gap:8px}.sellAdd input{flex:1;min-width:0}.sellAdd .secondary{min-height:44px;padding:0 16px}
 </style>
 </head>
 <body>
@@ -3529,16 +3532,22 @@ function renCustomer(old,name){const c=customers.find(c=>c.name===old);if(!c)ret
 // a customer's details, filled in when the number / group is added (ຜູ້ໃຊ້ 24/12): ຄອມ, ອັດຕາຈ່າຍ, the lotteries they sell
 const CUST_RATES=['top2','bot2','top3','bot3','tod3','tail2'],CUST_LABEL=k=>({top2:'2ໂຕບົນ',bot2:'2ໂຕລ່າງ',top3:'3ໂຕບົນ',bot3:'3ໂຕລ່າງ',tod3:'3ໂຕ ໂຕດ',tail2:'ທ້າຍ 2ໂຕ'})[k]||k;// own names: RATE_LABELS is made later in the page
 const sellNames=()=>[...new Set(draws.filter(d=>!hiddenDraws.includes(d.name)).map(d=>d.name))];
-function custFields(p,c){c=c||{};const r={...demoRates,...(c.rates||{})},sells=c.sells||sellNames();
+// one ticked name in ຫວຍທີ່ຂາຍ, with its ✕ (ຜູ້ໃຊ້ 25/12: names typed and removed by hand, for this customer only)
+const sellItem=(p,n,on)=>'<span class="sellItem"><label><input type="checkbox" data-'+p+'-sell="'+esc(n)+'"'+(on?' checked':'')+'>'+esc(n)+'</label><button type="button" class="sellDel" data-sell-del aria-label="ລົບ '+esc(n)+'">'+icon('close')+'</button></span>';
+function custFields(p,c){c=c||{};const r={...demoRates,...(c.rates||{})},sells=c.sells||sellNames(),list=c.sellList||[...new Set([...sellNames(),...sells])];
  return '<div><label for="'+p+'Comm">ຄ່າຄອມ %</label><input id="'+p+'Comm" inputmode="decimal" value="'+esc(c.comm??comm)+'"></div>'+
  '<fieldset class="custRates"><legend>ອັດຕາຈ່າຍ (ຕໍ່ 1,000 ກີບ)</legend>'+CUST_RATES.map(k=>'<label>'+esc(CUST_LABEL(k))+'<input data-'+p+'-rate="'+k+'" inputmode="decimal" value="'+esc(r[k]??'')+'" placeholder="—"></label>').join('')+'</fieldset>'+
- '<fieldset class="custSells"><legend>ຫວຍທີ່ຂາຍ</legend>'+sellNames().map(n=>'<label><input type="checkbox" data-'+p+'-sell="'+esc(n)+'"'+(sells.includes(n)?' checked':'')+'>'+esc(n)+'</label>').join('')+'</fieldset>'}
+ '<fieldset class="custSells" data-sells="'+p+'"><legend>ຫວຍທີ່ຂາຍ</legend>'+list.map(n=>sellItem(p,n,sells.includes(n))).join('')+'<div class="sellAdd"><input data-sell-new placeholder="ພິມຊື່ງວດ ເຊັ່ນ ຫວຽດ 9ໂມງ" maxlength="30" aria-label="ຊື່ງວດໃໝ່"><button type="button" class="secondary" data-sell-add>ເພີ່ມ</button></div></fieldset>'}
+// add / remove a name in the box itself; saved with the customer (readFields)
+function sellAdd(f){const i=f.querySelector('[data-sell-new]'),n=i.value.trim().replace(/\s+/g,' ');if(!n)return;const p=f.dataset.sells;if([...f.querySelectorAll('[data-'+p+'-sell]')].some(x=>x.dataset[p+'Sell']===n)){toast('ມີ '+n+' ແລ້ວ');return}f.querySelector('.sellAdd').insertAdjacentHTML('beforebegin',sellItem(p,n,true));i.value='';i.focus()}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-sell-add]'),d=e.target.closest('[data-sell-del]');if(a)sellAdd(a.closest('.custSells'));if(d)d.closest('.sellItem').remove()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-sell-new]')){e.preventDefault();sellAdd(e.target.closest('.custSells'))}});
 function readFields(p){const cm=$(p+'Comm').value.trim().replace(',','.'),rates={},sells=[];
  if(cm!==''&&!(+cm>=0&&+cm<=50))return {error:'ຄ່າຄອມ ຕ້ອງເປັນ 0 ຫາ 50 %'};
  for(const i of document.querySelectorAll('[data-'+p+'-rate]')){const v=i.value.trim().replace(',','.');if(v==='')continue;if(!(+v>0))return {error:'ອັດຕາຈ່າຍ '+CUST_LABEL(i.dataset[p+'Rate'])+' ຕ້ອງເປັນເລກ'};rates[i.dataset[p+'Rate']]=+v}
- for(const i of document.querySelectorAll('[data-'+p+'-sell]'))if(i.checked)sells.push(i.dataset[p+'Sell']);
+ const sellList=[...document.querySelectorAll('[data-'+p+'-sell]')].map(i=>i.dataset[p+'Sell']);for(const i of document.querySelectorAll('[data-'+p+'-sell]'))if(i.checked)sells.push(i.dataset[p+'Sell']);
  if(!sells.length)return {error:'ເລືອກຫວຍທີ່ຂາຍຢ່າງໜ້ອຍ 1'};
- return {v:{comm:cm===''?comm:+cm,rates,sells}}}
+ return {v:{comm:cm===''?comm:+cm,rates,sells,sellList}}}
 function chatInfoShow(name){const c=customers.find(c=>c.name===name);if(c)$('chatInfo').innerHTML=custInfo(c)}// the same line as the chat row
 const custRates=name=>({...demoRates,...(customers.find(c=>c.name===name)?.rates||{})});
 // rates as sellers say them: "91/650" = 2ໂຕ / 3ໂຕ, ບົນ and ລ່າງ alike; a ລ່າງ that differs is shown after it
