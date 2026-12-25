@@ -3499,7 +3499,7 @@ function buildLedgerWorkbook(selected){
  const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],fmts=[],xfs=[],memo={},SO=[];
  const at=(arr,x)=>{let i=arr.indexOf(x);if(i<0)i=arr.push(x)-1;return i};
  const S=(o={})=>{const key=JSON.stringify(o);if(key in memo)return memo[key];
-  const font=at(fonts,'<font>'+(o.bold?'<b/>':'')+'<sz val="'+(o.size||11)+'"/><color rgb="FF'+(o.color||'1B2433')+'"/><name val="'+(o.lao?'Noto Sans Lao':'Arial')+'"/><family val="2"/></font>'),
+  const font=at(fonts,'<font>'+(o.bold?'<b/>':'')+'<sz val="'+(o.size||11)+'"/><color rgb="FF'+(o.color||'1B2433')+'"/><name val="'+(o.lao?'Leelawadee UI':'Arial')+'"/><family val="2"/></font>'),
    fill=o.fill?at(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+o.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0,
    side=(n,w)=>'<'+n+(w?' style="'+w+'"><color rgb="FF0D0D0D"/></'+n+'>':'/>'),
    border=o.grid===false?0:at(borders,'<border>'+side('left','thin')+side('right','thin')+side('top',o.top?'medium':'thin')+side('bottom',o.bottom?'medium':'thin')+'<diagonal/></border>'),
@@ -3518,7 +3518,8 @@ function buildLedgerWorkbook(selected){
   const put=(r,c,v,st,span=1)=>{let o=SO[st]||{};
    if(typeof v==='number'&&o.fmt&&LAO.test(o.fmt)){if(/^"/.test(o.fmt)){v=fmtText(o.fmt,v);st=S({...o,fmt:undefined})}else st=S({...o,fmt:o.fmt.replace(/" ?[^"]*[\u0E80-\u0EFF][^"]*"/g,'')});o=SO[st]}
    if(typeof v==='string'&&LAO.test(v)&&o.align&&o.align!=='left'){st=S({...o,align:'left',indent:1});o=SO[st]}
-   // the app's own fonts: Lao text in Noto Sans Lao, numbers and Latin in Arial, which every device has (Inter is on no phone: a viewer put a serif font in its place)
+   // Lao text in Leelawadee UI: Excel on an iPhone has no Noto Sans Lao and fell back to a looped Lao font (user 25/12); Leelawadee UI
+   // is plain like the app's, is on Windows and is one of Office's cloud fonts. Numbers and Latin in Arial, which every device has (Inter is on no phone: a viewer put a serif font in its place)
    if(typeof v==='string'&&LAO.test(v)&&!o.lao){st=S({...o,lao:1});o=SO[st]}
    (rows[r]||=[])[c]={v,s:st};if(span>1){merges.push([r,c,r,c+span-1]);for(let i=1;i<span;i++)rows[r][c+i]={v:'',s:st}}};
   let c0=1;const starts=groups.map(g=>{const at_=c0;c0+=T(g)?4:2;return at_}),W=Math.max(c0,3);
@@ -4021,7 +4022,7 @@ async function pollMsgs(){clearTimeout(msgTimer);if(!token)return;if(!document.h
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs()});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1342';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1358';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
