@@ -551,6 +551,9 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 .chatbubble audio{width:260px;max-width:100%}.chatbubble .fileCard{min-width:220px}
 .chatBill{width:fit-content!important;min-width:220px;max-width:min(94%,380px)!important}
 </style>
+<style>/* bright red for every warning and delete (user 25/12); delete buttons without a red border */
+:root{--red:#ff3b30}.unreadHead,.unreadWhy,.uLine small,.error,.chatAct.del,.secondary.danger,#signOut,#clearBillsBtn,.ledger .cellDelWrap .cellDel{color:#ff3b30}.uLine.bad{border-left-color:#ff3b30;background:rgba(255,59,48,.15)}
+.secondary.danger,#clearBillsBtn,.ledger .cellDelWrap .cellDel,[data-unread-del],.chatAct.del{border:0!important}#custDlgOk.danger{background:#ff3b30}</style>
 </head>
 <body>
 <section class="loginScreen" id="signup" hidden><div class="loginBox"><div class="loginBrand"><span class="mark loginMark" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
@@ -3958,8 +3961,9 @@ async function me(){const r=await (await api('/api/me')).json();srvPlan=r.plan;a
 // only the chats the seller added in the app (ຜູ້ໃຊ້ 25/12): a number by its phone, a group by its name; others wait unseen until added
 const normPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('856'))return d;if(d.startsWith('0'))d=d.slice(1);return /^(20|30)/.test(d)?'856'+d:d},sameName=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase()&&!!String(a||'').trim();
 let waHeld=[];window.waRetake=()=>{const l=waHeld;waHeld=[];for(const m of l)takeMsg(m);if(waHeld.length<l.length){renderChatList();if(activeChat)renderChatMessages()}};
-function takeMsg(m){let c=customers.find(c=>c.jid===m.jid)||customers.find(c=>!c.jid&&(m.group?c.group&&sameName(c.name,m.chat):!c.group&&c.phone&&m.from&&normPh(c.phone)===m.from));
- if(!c){waHeld.push(m);return}if(!c.jid)c.jid=m.jid;
+// one private chat can come under two ids (phone@s.whatsapp.net and a hidden @lid): matched by its phone, every id is kept
+function takeMsg(m){const ph=m.group?'':m.peer||(!m.me&&m.from)||(String(m.jid).match(/^(\d+)(?::\d+)?@s\.whatsapp\.net$/)||[])[1]||'';let c=customers.find(c=>c.jid===m.jid||c.jids?.includes(m.jid))||customers.find(c=>m.group?!c.jid&&c.group&&sameName(c.name,m.chat):!c.group&&c.phone&&ph&&normPh(c.phone)===ph);
+ if(!c){waHeld.push(m);return}if(!c.jid)c.jid=m.jid;else if(c.jid!==m.jid&&!c.jids?.includes(m.jid)){(c.jids||=[]).push(m.jid);setTimeout(()=>window.waRetake?.())}
  const id='wa-'+m.id;if(chatExamples.some(x=>x.id===id))return;
  const time=new Date(m.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),from=m.me?'':m.group?m.fromName||(m.from?spacePhone('+'+m.from):''):'';
  // a photo, voice note, video, file or sticker: fetched from the server; one too big or too old to fetch says so
