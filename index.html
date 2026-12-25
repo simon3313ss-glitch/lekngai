@@ -3477,21 +3477,28 @@ function zipStored(files,type='application/vnd.openxmlformats-officedocument.spr
 function buildLedgerWorkbook(selected){
  const xml=v=>esc(String(v??'')).replace(/[^\x09\x0a\x0d\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'');
  // styles made as they are asked for: { bold, color, size, fill, fmt, align, top, bottom } → one cellXfs index
- const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],fmts=[],xfs=[],memo={};
+ const fonts=[],fills=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],borders=['<border><left/><right/><top/><bottom/><diagonal/></border>'],fmts=[],xfs=[],memo={},SO=[];
  const at=(arr,x)=>{let i=arr.indexOf(x);if(i<0)i=arr.push(x)-1;return i};
  const S=(o={})=>{const key=JSON.stringify(o);if(key in memo)return memo[key];
-  const font=at(fonts,'<font>'+(o.bold?'<b/>':'')+'<sz val="'+(o.size||11)+'"/><color rgb="FF'+(o.color||'1B2433')+'"/><name val="Arial"/></font>'),
+  const font=at(fonts,'<font>'+(o.bold?'<b/>':'')+'<sz val="'+(o.size||11)+'"/><color rgb="FF'+(o.color||'1B2433')+'"/><name val="Noto Sans Lao"/><family val="2"/></font>'),
    fill=o.fill?at(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+o.fill+'"/><bgColor indexed="64"/></patternFill></fill>'):0,
    side=(n,w)=>'<'+n+(w?' style="'+w+'"><color rgb="FF0D0D0D"/></'+n+'>':'/>'),
    border=o.grid===false?0:at(borders,'<border>'+side('left','thin')+side('right','thin')+side('top',o.top?'medium':'thin')+side('bottom',o.bottom?'medium':'thin')+'<diagonal/></border>'),
    fmt=o.fmt?164+at(fmts,o.fmt):0;
-  return memo[key]=xfs.push('<xf numFmtId="'+fmt+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1"'+(fmt?' applyNumberFormat="1"':'')+' applyAlignment="1"><alignment'+(o.align?' horizontal="'+o.align+'" vertical="center" wrapText="1"':' vertical="center"')+'/></xf>')-1};
+  SO[xfs.length]=o;return memo[key]=xfs.push('<xf numFmtId="'+fmt+'" fontId="'+font+'" fillId="'+fill+'" borderId="'+border+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1"'+(fmt?' applyNumberFormat="1"':'')+' applyAlignment="1"><alignment'+(o.align?' horizontal="'+o.align+'" vertical="center"'+(o.align==='centerContinuous'?'':' wrapText="1"'):' vertical="center"')+'/></xf>')-1};
  S({grid:false});
+ const fmtText=(f,v)=>{const s=f.split(';'),sec=v>0||s.length<2?s[0]:v<0?s[1]:(s[2]??s[0]);return sec.replace(/#,##0(\.#+)?,?/,m=>((v<0&&s.length<2)?'-':'')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:(m.match(/\.(#+)/)||[])[1]?.length||0})).replace(/"([^"]*)"/g,'$1')};
  const K='#,##0,;-#,##0,;"-"',B='#,##0.##;-#,##0.##;"-"',SK='#,##0" ກີບ";-#,##0" ກີບ";"-"',SB='#,##0.##" ບາດ";-#,##0.##" ບາດ";"-"',NK='"ສົ່ງແມ່ "#,##0" ກີບ";"ແມ່ສົ່ງ "#,##0" ກີບ";"-"',NB='"ສົ່ງແມ່ "#,##0.##" ບາດ";"ແມ່ສົ່ງ "#,##0.##" ບາດ";"-"',AK='#,##0" ກີບ";#,##0" ກີບ";"-"',AB='#,##0.##" ບາດ";#,##0.##" ບາດ";"-"';
  // one sheet: the table as on screen (ລຳດັບ, each draw ຊື້ | ຖືກ, the footer), then the ສະຫຼຸບ box, then each bill as written
  const sheetOf=chat=>{
   const own=bills.filter(b=>b.name===chat.name).slice().reverse(),{groups,sum}=ledgerSum(own),rows=[],merges=[],T=g=>g.bills.some(b=>b.thb);
-  const put=(r,c,v,st,span=1)=>{(rows[r]||=[])[c]={v,s:st};if(span>1){merges.push([r,c,r,c+span-1]);for(let i=1;i<span;i++)rows[r][c+i]={v:'',s:st}}};
+  // iPhone's viewer (ຜູ້ໃຊ້ 25/12) measured Lao text in a merged cell and in a number format as nothing wide: the text began at the middle
+  // or right edge and ran out of its cell. So money with ກີບ / ບາດ / ສົ່ງແມ່ is written as text, and a heading over several cells is
+  // centred across them (centerContinuous) instead of merged
+  const put=(r,c,v,st,span=1)=>{let o=SO[st]||{};
+   if(typeof v==='number'&&o.fmt&&/[\u0E80-\u0EFF]/.test(o.fmt)){v=fmtText(o.fmt,v);st=S({...o,fmt:undefined,align:o.align||'right'});o=SO[st]}
+   if(span>1&&o.align==='center'){const cc=S({...o,align:'centerContinuous'});(rows[r]||=[])[c]={v,s:cc,span};for(let i=1;i<span;i++)rows[r][c+i]={v:'',s:cc};return}
+   (rows[r]||=[])[c]={v,s:st};if(span>1){merges.push([r,c,r,c+span-1]);for(let i=1;i<span;i++)rows[r][c+i]={v:'',s:st}}};
   let c0=1;const starts=groups.map(g=>{const at_=c0;c0+=T(g)?4:2;return at_}),W=Math.max(c0,3);
   put(0,0,chat.name+' · '+dmy(demoDay),S({bold:1,size:14,color:XL.navy,grid:false}));
   const hd=S({bold:1,fill:'F5C518',color:'0D0D0D',align:'center'}),mn=S({bold:1,fill:'3A3A3A',color:'F5F5F5',align:'center'});
@@ -3512,7 +3519,7 @@ function buildLedgerWorkbook(selected){
   for(const g of groups)g.bills.forEach((b,i)=>{put(r,0,i+1,S({align:'center'}));put(r,1,g.draw.name+' '+(g.draw.time||''),S({}));put(r,2,b.text,S({align:'left'}));put(r++,3,b.time||'',S({align:'center'}))});
   return {rows,merges,W}};
  // each column as wide as its longest line (a merged head shares its width over its columns): words are never cut as they were in "ຫວຽດ 7ໂມງ · 12345 67890"
- const colsOf=sh=>{const span={};for(const [r0,c0,,c1] of sh.merges)span[r0+','+c0]=c1-c0+1;const w=[];sh.rows.forEach((row,r)=>row&&r>0&&row.forEach((x,c)=>{if(!x||x.v==='')return;const n=span[r+','+c]||1,len=Math.max(...String(typeof x.v==='number'?x.v.toLocaleString('en-US'):x.v).split('\n').map(l=>l.length));for(let i=0;i<n;i++)w[c+i]=Math.max(w[c+i]||0,len*1.25/n+3)}));return Array.from({length:Math.max(sh.W,4)},(_,c)=>Math.min(45,Math.max(c?12:16,Math.ceil(w[c]||0))))};
+ const colsOf=sh=>{const span={};for(const [r0,c0,,c1] of sh.merges)span[r0+','+c0]=c1-c0+1;const w=[];sh.rows.forEach((row,r)=>row&&r>0&&row.forEach((x,c)=>{if(!x||x.v==='')return;const n=span[r+','+c]||x.span||1,len=Math.max(...String(typeof x.v==='number'?x.v.toLocaleString('en-US'):x.v).split('\n').map(l=>l.length));for(let i=0;i<n;i++)w[c+i]=Math.max(w[c+i]||0,len*1.25/n+3)}));return Array.from({length:Math.max(sh.W,4)},(_,c)=>Math.min(45,Math.max(c?12:16,Math.ceil(w[c]||0))))};
  const ref=(r,c)=>(c<26?'':String.fromCharCode(64+Math.floor(c/26)))+String.fromCharCode(65+c%26)+(r+1);
  const chats=customers.filter(c=>selected==='all'||c.name===selected),sheets=chats.map(sheetOf),ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships',header='<?xml version="1.0" encoding="UTF-8"?>';
  const sheetXml=sh=>header+'<worksheet xmlns="'+ns+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="24" customHeight="1"/><cols>'+colsOf(sh).map((w,c)=>'<col min="'+(c+1)+'" max="'+(c+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+sh.rows.map((row,r)=>row?'<row r="'+(r+1)+'">'+row.map((x,c)=>!x?'':typeof x.v==='number'?'<c r="'+ref(r,c)+'" s="'+x.s+'"><v>'+x.v+'</v></c>':'<c r="'+ref(r,c)+'" s="'+x.s+'" t="inlineStr"><is><t xml:space="preserve">'+xml(x.v)+'</t></is></c>').join('')+'</row>':'').join('')+'</sheetData>'+(sh.merges.length?'<mergeCells count="'+sh.merges.length+'">'+sh.merges.map(([a,b,c,d])=>'<mergeCell ref="'+ref(a,b)+':'+ref(c,d)+'"/>').join('')+'</mergeCells>':'')+'<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>';// printed: one page wide, as the picture
