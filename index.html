@@ -3912,7 +3912,8 @@ async function readPhoto(m,f,done){openPhotoCheck(m);pcBusy('ກຳລັງອ�
   const j=await r.json().catch(()=>({}));if(!still())return;
   if(!r.ok||!Array.isArray(j.lines)||!j.lines.length)return pcBusy(r.status===429?'ບ່ອນອ່ານຮູບຫຍຸ້ງຢູ່ · ລອງໃໝ່ອີກຈັກໜ່ອຍ':j.error&&r.status===422?j.error:'ອ່ານຮູບນີ້ບໍ່ໄດ້ · ຖ່າຍໃຫ້ແຈ້ງ ແລະ ເຫັນບິນທັງໃບ ແລ້ວລອງໃໝ່');
   // numbers under one long line with one price ("56.96.26=10"): one row each, the same price (each is its own bet already), so each is checked against the photo
-  const one=l=>{const g=String(l.text||'').match(/^\s*(\d{2,4}(?:\s*[.,\s]\s*\d{2,4})+)\s*[=-]\s*(\d{1,4})\s*$/);return g?g[1].split(/[\s.,]+/).filter(Boolean).map(n=>({...l,text:n+'='+g[2]})):[l]};
+  // brackets round a number list with no / ("[56.96.26]=[5/10]") are no choice: dropped (ຜູ້ໃຊ້ 25/12); a price with two readings ([5/10]) stays, asked
+ const one=l=>{const t=String(l.text||'').replace(/\[([\d\s.,]+)\](?=\s*[=-])/,'$1'),g=t.match(/^\s*(\d{2,4}(?:\s*[.,\s]\s*\d{2,4})+)\s*[=-]\s*(\d{1,4}|\[[\d\s\/]+\])\s*$/);return g?g[1].split(/[\s.,]+/).filter(Boolean).map(n=>({...l,text:n+'='+g[2]})):[{...l,text:t}]};
   j.lines=j.lines.flatMap(one);
   // not sure (ຜູ້ໃຊ້ 25/12): the readings differ → the rows the other reading has not, orange; no ລວມ or not sure → every row ✓ before ຢືນຢັນ
   const alt=new Set((j.other||[]).map(t=>({text:t})).flatMap(one).map(l=>String(l.text).replace(/\s/g,'')));
@@ -4253,7 +4254,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.2337';$('appBuild').textContent=BUILD;
+const BUILD='20261225.2343';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
