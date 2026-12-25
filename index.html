@@ -3600,20 +3600,29 @@ for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{
 // zoom the table (ຜູ້ໃຊ້ 25/12): − / + buttons, two-finger pinch, trackpad pinch (ctrl + wheel); kept on this phone
 // pinch to zoom, the bill table and the summary each on their own, kept on this phone (no − / + buttons: ຜູ້ໃຊ້ 25/12)
 // both tables open fitted (null = fit) until pinched, and fit again each time the page opens (ຜູ້ໃຊ້ 25/12):
-// the bill table whole, width and height, with no scrolling; the summary as wide as its box, never smaller (no white beside it)
-var zoomOf={ledger:null,ledgerSummary:null};
+// the bill table whole, width and height; the summary as wide as its box. The fitted size is also the smallest a pinch goes,
+// the box keeps its fitted height (zooming in scrolls inside it), and a pinch zooms toward the fingers
+var zoomOf={ledger:null,ledgerSummary:null},fitZ={};
 function zoomSize(id){const box=$(id),t=box.querySelector('table'),w=box.clientWidth-2;if(!t||w<=0)return null;const z=t.style.zoom;t.style.zoom=1;const r=t.getBoundingClientRect();t.style.zoom=z;if(!r.width)return null;const mh=parseFloat(getComputedStyle(box).maxHeight)||innerHeight;return {fit:w/r.width,all:Math.min(w/r.width,(mh-2)/r.height)}}
-function tableZoom(z,id='ledger'){const t=$(id).querySelector('table');if(!t)return;const sz=zoomSize(id);if(!sz)return;const low=Math.max(.1,id==='ledger'?sz.all:sz.fit),fit=Math.floor(low*100)/100;
- if(z!=null)zoomOf[id]=Math.min(Math.max(3,fit),Math.max(fit,Math.round(z*100)/100));t.style.zoom=zoomOf[id]??fit;
- // fitted: check what the phone really drew (an iPhone keeps text larger, a late font widens cells) and shrink until nothing spills
- if(zoomOf[id]==null){const b=$(id);let v=fit;for(let k=0;k<5;k++){const o=Math.max(b.scrollWidth/b.clientWidth,id==='ledger'?b.scrollHeight/b.clientHeight:1);if(o<=1.004||v<=.1)break;v=Math.max(.1,Math.floor(v/o*100)/100);t.style.zoom=v}}}
+function zoomFit(id){const b=$(id),t=b.querySelector('table');b.style.height='';const sz=zoomSize(id);if(!sz)return null;
+ // what the phone really drew decides (an iPhone keeps text larger, a late font widens cells): shrink until nothing spills
+ let v=Math.floor(Math.max(.1,id==='ledger'?sz.all:sz.fit)*100)/100;t.style.zoom=v;
+ for(let k=0;k<6;k++){const o=Math.max(b.scrollWidth/b.clientWidth,id==='ledger'?b.scrollHeight/b.clientHeight:1);if(o<=1.004||v<=.1)break;v=Math.max(.1,Math.floor(v/o*100)/100);t.style.zoom=v}
+ b.style.height=b.offsetHeight+'px';return fitZ[id]=v}
+function tableZoom(z,id='ledger',cx,cy){const b=$(id),t=b.querySelector('table');if(!t)return;
+ if(z==null){if(zoomOf[id]==null||fitZ[id]==null)zoomFit(id);if(zoomOf[id]!=null)t.style.zoom=zoomOf[id];return}
+ const lo=fitZ[id]??zoomFit(id)??.1,old=parseFloat(t.style.zoom)||lo,v=Math.min(Math.max(3,lo),Math.max(lo,Math.round(z*100)/100));
+ if(v===old)return;zoomOf[id]=v<=lo?null:v;
+ // the point under the fingers stays under them
+ const r=b.getBoundingClientRect(),x=cx??r.left+r.width/2,y=cy??r.top+r.height/2,t0=t.getBoundingClientRect(),fx=(x-t0.left)/t0.width,fy=(y-t0.top)/t0.height;
+ t.style.zoom=v;const t1=t.getBoundingClientRect();b.scrollLeft+=t1.left+fx*t1.width-x;b.scrollTop+=t1.top+fy*t1.height-y}
 document.fonts?.ready.then(()=>{for(const id in zoomOf)if(zoomOf[id]==null)tableZoom(null,id)});
 addEventListener('resize',()=>{for(const id in zoomOf)if(zoomOf[id]==null)tableZoom(null,id)});
-for(const id of ['ledger','ledgerSummary']){let d0=0,z0=1;const el=$(id),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- el.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=parseFloat($(id).querySelector('table')?.style.zoom)||1}},{passive:true});
- el.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();tableZoom(z0*dist(e.touches)/d0,id)}},{passive:false});
+for(const id of ['ledger','ledgerSummary']){let d0=0,z0=1;const el=$(id),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=(t,k)=>(t[0][k]+t[1][k])/2;
+ el.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=parseFloat(el.querySelector('table')?.style.zoom)||1}},{passive:true});
+ el.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0){e.preventDefault();tableZoom(z0*dist(e.touches)/d0,id,mid(e.touches,'clientX'),mid(e.touches,'clientY'))}},{passive:false});
  el.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0});
- el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();tableZoom((parseFloat($(id).querySelector('table')?.style.zoom)||1)*Math.exp(-e.deltaY/200),id)},{passive:false})}
+ el.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();tableZoom((parseFloat(el.querySelector('table')?.style.zoom)||1)*Math.exp(-e.deltaY/200),id,e.clientX,e.clientY)},{passive:false})}
 const fzObs=new ResizeObserver(es=>es.forEach(e=>xlFreeze(e.target.querySelector('table'))));
 // Excel's frame: a grey A B C row on top and a row number before every row
 function xlFrame(box){const t=box.querySelector('table');if(!t)return;const rows=[...t.rows],cols=Math.max(...rows.filter(r=>r.parentElement.tagName!=='THEAD').map(r=>[...r.cells].reduce((n,c)=>n+c.colSpan,0)),1);
@@ -4162,7 +4171,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1605';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1638';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
