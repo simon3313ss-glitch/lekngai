@@ -546,6 +546,10 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 @media (pointer:coarse){#loginStep1{display:flex;flex-direction:column}#loginStep1>*{order:5}#loginStep1>h2,#loginStep1>h2+p{order:0}#waCodeForm{order:1;margin-top:4px}#waWait{order:2}#waQr{order:3}#loginStep1>.waSteps{order:4}#waCancel{order:6}}
 .waHow{margin:0;padding-left:22px;display:grid;gap:7px;font-size:14px;line-height:1.6}.waHow li::marker{color:var(--lime);font-weight:800}
 .chatSend{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.chatSend textarea{flex:1;min-height:46px;max-height:140px;resize:none;border-radius:22px;padding:12px 16px;line-height:1.4}.chatSend .primary{height:46px;border-radius:23px;padding:0 20px;flex:none}body.isFree .chatSend{display:none}#clearBillsBtn{color:#ff6b6b}
+/* chat (ຜູ້ໃຊ້ 25/12): every bubble as wide as what it holds, up to a limit; own messages on the right */
+.chatbubble{width:fit-content;max-width:min(82%,520px);min-width:64px;overflow-wrap:anywhere}.chatbubble.out{margin-left:auto}.chatbubble .msgTime{display:block;text-align:right;margin-top:4px;font-size:11px}
+.chatbubble audio{width:260px;max-width:100%}.chatbubble .fileCard{min-width:220px}
+.chatBill{width:fit-content!important;min-width:220px;max-width:min(94%,380px)!important}
 </style>
 </head>
 <body>
