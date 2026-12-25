@@ -4018,11 +4018,17 @@ $('chatSend').onsubmit=async e=>{e.preventDefault();const t=$('chatSendText').va
  const jid=c.jid||(!c.group&&c.phone?normPh(c.phone)+'@s.whatsapp.net':'');if(!jid)return toast('ກຸ່ມນີ້ຍັງບໍ່ມີຂໍ້ຄວາມເຂົ້າມາ · ສົ່ງໄດ້ຫຼັງມີຂໍ້ຄວາມທຳອິດ');
  if(!token)return toast('ເຊື່ອມ WhatsApp ກ່ອນ');$('chatSendBtn').disabled=true;
  try{await api('/api/send',{method:'POST',body:JSON.stringify({jid,text:t})});if(!c.jid){c.jid=jid;saveApp()}$('chatSendText').value='';$('chatSendText').style.height='';pollMsgs()}catch(err){toast(/503/.test(err.message)?'WhatsApp ຍັງບໍ່ເຊື່ອມ · ລອງໃໝ່':'ສົ່ງບໍ່ໄດ້: '+err.message)}$('chatSendBtn').disabled=false};
-async function pollMsgs(){clearTimeout(msgTimer);if(!token)return;if(!document.hidden)try{const {messages}=await (await api('/api/messages?since='+msgSeq)).json();if(messages.length){for(const m of messages)takeMsg(m);msgSeq=messages.at(-1).seq;syncCustomers();saveApp();renderChatList();if(activeChat)renderChatMessages()}}catch(e){}msgTimer=setTimeout(pollMsgs,4000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs()});
+// one request stays open at the server and comes back the moment a message arrives (wait=1), then the next one goes at once;
+// coming back to the app drops a request the phone may have frozen and asks again
+let pollCtl=null;
+async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCtl){if(fresh!==true)return;pollCtl.abort()}if(document.hidden){msgTimer=setTimeout(pollMsgs,4000);return}
+ const ctl=pollCtl=new AbortController();let ok=true;
+ try{const {messages}=await (await api('/api/messages?wait=1&since='+msgSeq,{signal:ctl.signal})).json();if(ctl!==pollCtl)return;if(messages.length){for(const m of messages)takeMsg(m);msgSeq=messages.at(-1).seq;syncCustomers();saveApp();renderChatList();if(activeChat)renderChatMessages()}}catch(e){if(ctl!==pollCtl)return;ok=false}
+ pollCtl=null;msgTimer=setTimeout(pollMsgs,ok?100:3000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1358';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1421';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
