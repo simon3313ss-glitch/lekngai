@@ -3559,8 +3559,8 @@ const fileBase=()=>{const v=$('ledgerCustomer').value;return 'ສະຫຼຸບ
 // a phone or computer that downloads by itself (Android, Windows, Mac): saved to the device's Downloads at once, then one short note.
 // iPhone / iPad: a web page cannot save into Photos or Files by itself; the share sheet is the shortest way (Save Image / Save to Files)
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-async function saveBlob(blob,name,msg){
- if(isIOS){const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});if(msg)toast(msg);return}catch(e){if(e.name==='AbortError')return}}
+async function saveBlob(blob,name,msg,plain){
+ if(isIOS&&!plain){const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});if(msg)toast(msg);return}catch(e){if(e.name==='AbortError')return}}
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.dataset.raw=1;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);if(msg)toast(msg)}
 // a photo or file saved from the chat goes the same way
 document.addEventListener('click',e=>{const a=e.target.closest('a[download]');if(!a||a.dataset.raw||!/^(blob|data):/.test(a.href))return;e.preventDefault();fetch(a.href).then(r=>r.blob()).then(b=>saveBlob(b,a.download||'file',/^image\//.test(b.type)?'ໂຫຼດຮູບເຂົ້າເຄື່ອງແລ້ວ':'ໂຫຼດໄຟລ໌ເຂົ້າເຄື່ອງແລ້ວ')).catch(()=>toast('ໂຫຼດບໍ່ໄດ້'))});
@@ -3613,8 +3613,11 @@ const needTable=()=>{if(!$('ledger').querySelector('table')||!bills.length){toas
 $('downloadExcel').onclick=()=>{saveBlob(buildLedgerWorkbook($('ledgerCustomer').value),fileBase()+'.xlsx','ໂຫຼດ Excel ເຂົ້າເຄື່ອງແລ້ວ')};
 $('downloadJpg').onclick=async()=>{if(!needTable())return;const i=await tableJpeg();if(!i)return toast('ສ້າງຮູບບໍ່ໄດ້');saveBlob(i.blob,fileBase()+'.jpg','ໂຫຼດຮູບເຂົ້າເຄື່ອງແລ້ວ')};
 $('downloadPdf').onclick=async()=>{if(!needTable())return;const i=await tableJpeg();if(!i)return toast('ສ້າງ PDF ບໍ່ໄດ້');saveBlob(await pdfOf(i),fileBase()+'.pdf','ໂຫຼດ PDF ເຂົ້າເຄື່ອງແລ້ວ')};
-$('downloadAll').onclick=async()=>{if(!needTable())return;const i=await tableJpeg();if(!i)return toast('ສ້າງໄຟລ໌ບໍ່ໄດ້');const b=fileBase(),u=async x=>new Uint8Array(await x.arrayBuffer());
- saveBlob(zipStored({[b+'.xlsx']:await u(buildLedgerWorkbook($('ledgerCustomer').value)),[b+'.pdf']:await u(await pdfOf(i)),[b+'.jpg']:await u(i.blob)},'application/zip'),b+'.zip','ໂຫຼດທັງໝົດເຂົ້າເຄື່ອງແລ້ວ (Excel, PDF, JPG)')};
+// all three as three files, no zip (user 25/12): iPhone gets them in one share sheet, other devices download them one after another
+$('downloadAll').onclick=async()=>{if(!needTable())return;const i=await tableJpeg();if(!i)return toast('ສ້າງໄຟລ໌ບໍ່ໄດ້');const b=fileBase(),msg='ໂຫຼດທັງໝົດເຂົ້າເຄື່ອງແລ້ວ (Excel, PDF, JPG)';
+ const fs=[new File([buildLedgerWorkbook($('ledgerCustomer').value)],b+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),new File([await pdfOf(i)],b+'.pdf',{type:'application/pdf'}),new File([i.blob],b+'.jpg',{type:'image/jpeg'})];
+ if(isIOS&&navigator.canShare?.({files:fs}))try{await navigator.share({files:fs});return toast(msg)}catch(e){if(e.name==='AbortError')return}
+ for(const f of fs){await saveBlob(f,f.name,'',true);await new Promise(r=>setTimeout(r,400))}toast(msg)};
 $('ledgerCustomer').onchange=()=>{$('originalBill').hidden=true;renderLedger()};
 function delCustomer(name){const own=bills.filter(b=>b.name===name);
  for(const b of own)bills.splice(bills.indexOf(b),1);customers.splice(customers.findIndex(c=>c.name===name),1);for(let i=chatExamples.length-1;i>=0;i--)if(chatExamples[i].name===name)chatExamples.splice(i,1);if(freeChat===name)freeChat=null;if(activeChat===name)activeChat='';delete seen[name];if(editNo!==null&&!bills.some(b=>b.no===editNo))endEdit();
@@ -4009,7 +4012,7 @@ async function pollMsgs(){clearTimeout(msgTimer);if(!token)return;if(!document.h
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs()});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.1249';$('appBuild').textContent=BUILD;
+const BUILD='20261225.1250';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
