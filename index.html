@@ -517,13 +517,29 @@ body.isFree :is(#billPhotoBtn,#photoCalc)::after{content:'';display:inline-block
 .backBtn{display:inline-flex;align-items:center;gap:2px;flex:none;height:32px;padding:0 12px 0 6px;border-radius:16px;border:0;background:#ffffff14;color:var(--lime);font-weight:700;font-size:13px;line-height:1;white-space:nowrap}
 .backBtn .icon{width:18px;height:18px;stroke-width:2.6}.backBtn:active{background:#ffffff26}
 .chatMeta{gap:10px}#backChat{margin:2px 0 0;padding-top:0}
+#calcTotal.liveWait{color:var(--muted);font-size:14px;font-weight:600}
+/* ໜ້າເຂົ້າສູ່ລະບົບ (ຜູ້ໃຊ້ 25/12, ອອກແບບໃໝ່): one card, the app's yellow mark, WhatsApp / SMS as two choices */
+.loginScreen{background:radial-gradient(120% 70% at 50% 0%,#2a2410 0%,#0d0d0d 60%) #0d0d0d!important;-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center}
+.loginBox{width:min(420px,100%);gap:18px;padding:26px 22px 22px;border:1px solid #2e2e2e;border-radius:26px;background:#161616;box-shadow:0 24px 60px #0008}
+.loginBrand{gap:14px;margin:0 0 4px}.loginMark{width:56px;height:56px;border-radius:18px;background:var(--lime);color:#0d0d0d;flex:none}.loginMark .icon{width:30px;height:30px}
+.loginBrand h1{font-size:24px;line-height:1.3}.loginBrand p{font-size:14px}
+.loginBox h2{font-size:20px;margin:0}.loginBox .form{gap:16px}.loginBox label{font-size:13px;color:#cfcfcf}
+.loginBox input:not([type=radio]){height:52px;font-size:17px}
+.signViaBox{border:0;padding:0;margin:0;min-width:0}.signViaBox legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:700;color:#cfcfcf}
+.signVia{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0}
+.signVia label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;margin:0;border:1px solid #3a3a3a;border-radius:16px;background:#0d0d0d;color:#f5f5f5;font-size:15px;font-weight:700;cursor:pointer}
+.signVia label input{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0;opacity:0;cursor:pointer}
+.signVia label .icon{width:20px;height:20px}
+.signVia label:has(input:checked){border-color:var(--lime);background:#f5c51814;color:var(--lime)}
+.signVia label:has(input:focus-visible){outline:3px solid var(--lime);outline-offset:2px}
+.loginBox .primary{height:54px;margin-top:2px}.loginFoot{margin:-4px 0 0;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
-<section class="loginScreen" id="signup" hidden><div class="loginBox"><div class="loginBrand"><img src="icon-192.png" alt="" width="56" height="56"><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
-<form id="signStep1" class="form"><h2>ເຂົ້າສູ່ລະບົບ</h2><div><label for="signName">ຊື່ຂອງທ່ານ ຫຼື ຊື່ຮ້ານ</label><input id="signName" autocomplete="name" placeholder="ສົມໃຈ"></div><div><label for="signPhone">ເບີໂທ</label><input id="signPhone" inputmode="tel" autocomplete="tel" placeholder="020 5555 1234"></div><div><label>ສົ່ງລະຫັດຢືນຢັນທາງ</label><div class="signVia"><label><input type="radio" name="signVia" value="WhatsApp" checked> WhatsApp</label><label><input type="radio" name="signVia" value="SMS"> ຂໍ້ຄວາມ SMS</label></div></div><div id="signError" class="error" role="alert"></div><button class="primary" type="submit">ສົ່ງລະຫັດຢືນຢັນ</button></form>
+<section class="loginScreen" id="signup" hidden><div class="loginBox"><div class="loginBrand"><span class="mark loginMark" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
+<form id="signStep1" class="form"><h2>ເຂົ້າສູ່ລະບົບ</h2><div><label for="signName">ຊື່ຂອງທ່ານ ຫຼື ຊື່ຮ້ານ</label><input id="signName" autocomplete="name" placeholder="ສົມໃຈ"></div><div><label for="signPhone">ເບີໂທ</label><input id="signPhone" inputmode="tel" autocomplete="tel" placeholder="020 5555 1234"></div><fieldset class="signViaBox"><legend>ສົ່ງລະຫັດຢືນຢັນທາງ</legend><div class="signVia"><label><input type="radio" name="signVia" value="WhatsApp" checked><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>WhatsApp</label><label><input type="radio" name="signVia" value="SMS"><svg class="icon" aria-hidden="true"><use href="#i-bill"/></svg>SMS</label></div></fieldset><div id="signError" class="error" role="alert"></div><button class="primary" type="submit">ສົ່ງລະຫັດຢືນຢັນ</button><p class="loginFoot">ພວກເຮົາສົ່ງລະຫັດ 6 ໂຕ ໄປເບີນີ້ ເພື່ອຢືນຢັນວ່າເປັນເບີຂອງທ່ານ</p></form>
 <form id="signStep2" class="form" hidden><h2>ໃສ່ລະຫັດຢືນຢັນ</h2><p class="miniNote" id="signSent"></p><div><label for="signCode">ລະຫັດ 6 ໂຕ</label><input id="signCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••"></div><p class="miniNote" id="signDemo"></p><div id="signError2" class="error" role="alert"></div><button class="primary" type="submit">ຢືນຢັນ ແລະ ເຂົ້າລະບົບ</button><button class="secondary" type="button" id="signBack">ປ່ຽນເບີ</button></form></div></section>
-<section class="loginScreen" id="login" hidden><div class="loginBox"><div class="loginBrand"><img src="icon-192.png" alt="" width="56" height="56"><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
+<section class="loginScreen" id="login" hidden><div class="loginBox"><div class="loginBrand"><span class="mark loginMark" aria-hidden="true"><svg class="icon"><use href="#i-calc"/></svg></span><div><h1>ເລກງ່າຍ</h1><p>ເຄື່ອງໄລ່ບິນຫວຍ</p></div></div>
 <div id="loginStep1"><h2>ເຊື່ອມ WhatsApp ເພື່ອໃຊ້ Pro</h2><p class="miniNote">ສະແກນເທື່ອດຽວ ເພື່ອໃຫ້ແອັບອ່ານບິນໃນແຊັດ · ໃຊ້ເບີ WhatsApp ທີ່ລູກຄ້າຂອງທ່ານສົ່ງບິນມາຫາ</p><div class="waQr" id="waQr" aria-label="QR ຕົວຢ່າງ"></div><ol class="waSteps"><li>ເປີດ WhatsApp ໃນໂທລະສັບຂອງທ່ານ</li><li>ກົດ ⋮ (Android) ຫຼື ການຕັ້ງຄ່າ (iPhone) → <b>ອຸປະກອນທີ່ເຊື່ອມ</b></li><li>ກົດ <b>ເຊື່ອມອຸປະກອນ</b> ແລ້ວສະແກນ QR ນີ້</li></ol><p class="miniNote">ລູກຄ້າຂອງທ່ານສົ່ງບິນຫາເບີຂອງທ່ານຄືເກົ່າ. ລະບົບອ່ານແຕ່ແຊັດ ແລະ ກຸ່ມທີ່ທ່ານເພີ່ມໃນແອັບ.</p><p class="miniNote">QR ນີ້ເປັນຕົວຢ່າງ · ສະແກນບໍ່ໄດ້ແທ້</p><button class="primary" type="button" id="waScanned">ຈຳລອງ: ສະແກນແລ້ວ</button><button class="secondary" type="button" id="waCancel">ຍົກເລີກ · ໃຊ້ແບບຟຣີຕໍ່</button></div>
 <form id="loginStep2" class="form" hidden><h2><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> ເຊື່ອມ WhatsApp ແລ້ວ</h2><div><label for="accountName">ຊື່ຂອງທ່ານ ຫຼື ຊື່ຮ້ານ</label><input id="accountName" autocomplete="name" placeholder="ສົມໃຈ"></div><div id="loginError" class="error" role="alert"></div><button class="primary" type="submit">ເຊື່ອມແລ້ວ · ເລີ່ມໃຊ້</button></form></div></section>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -3612,7 +3628,11 @@ function renderDraws(){$('drawHome').innerHTML=draws.map(d=>'<div class="drawrow
 async function pasteBill(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t.trim())return toast('ອ່ານບ່ອນກ໋ອບບໍ່ໄດ້ · ກົດຄ້າງໃນຊ່ອງບິນ ແລ້ວເລືອກ ວາງ');const b=$('billText');b.value=b.value.trim()?b.value.replace(/\s*$/,'\n')+t.trim():t.trim();b.dispatchEvent(new Event('input',{bubbles:true}));fitBill();toast('ວາງບິນແລ້ວ')}
 function clearBill(){const b=$('billText');if(!b.value.trim())return;b.value='';b.dispatchEvent(new Event('input',{bubbles:true}));fitBill();$('billError').textContent='';b.focus();toast('ລົບບິນໃນຊ່ອງແລ້ວ')}
 function fitBill(){const t=$('billText');t.style.height='auto';t.style.height=Math.max(96,t.scrollHeight+2)+'px'}
-function resetCalc(){fitBill();computed=null;$('saveBill').disabled=true;$('saveBill').style.opacity='.45';$('calcTotal').textContent='0 ກີບ';$('billError').textContent=''}
+function resetCalc(){fitBill();computed=null;$('saveBill').disabled=true;$('saveBill').style.opacity='.45';liveTotal();$('billError').textContent=''}
+// ຍອດບິນ while the bill is typed (ຜູ້ໃຊ້ 25/12): the total it will get, before ໄລ່; a bill that does not read yet says so instead of a number
+function liveTotal(){const el=$('calcTotal'),t=$('billText').value.trim();el.classList.remove('liveWait');if(!t){el.textContent='0 ກີບ';return}let r;try{r=compute(t,$('draw').value)}catch(e){r=null}
+ if(r&&!r.errors.length&&r.totalBet){el.textContent=money(r.totalBet,r.thb);return}el.textContent=r&&r.totalBet?'≈ '+money(r.totalBet,r.thb)+' · ອ່ານບໍ່ຄົບ':'ຍັງອ່ານບໍ່ໄດ້';el.classList.add('liveWait')}
+{let tm;const go=()=>{clearTimeout(tm);tm=setTimeout(liveTotal,200)};$('billText').addEventListener('input',go);$('draw').addEventListener('change',go)}
 for(const id of ['billText','customer','draw'])$(id).addEventListener('input',resetCalc);
 const examples=[{draw:'ລາວ',text:'07 47 87=5\n123=10',expected:25000},{draw:'ໄທ',text:'32 72 18 58 98=20*10\n27 67=50*10',expected:270000},{draw:'ລາວ',text:'12 52 92=10\n28 68=3\n39 79=3',expected:42000}];
 function loadExample(i){const ex=examples[i];$('sampleChoices').hidden=false;$('draw').value=ex.draw;$('billText').value=ex.text;resetCalc();$('exampleExpected').textContent='ຍອດທີ່ຄວນໄດ້: '+money(ex.expected);$('sampleChoices').querySelectorAll('[data-example]').forEach(b=>b.classList.toggle('active',+b.dataset.example===i))}
