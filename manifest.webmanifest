@@ -1,7 +1,7 @@
 {
   "name": "ເລກງ່າຍ",
   "short_name": "ເລກງ່າຍ",
-  "description": "ເຄື່ອງໄລ່ບິນຫວຍ (ຕົວຢ່າງ)",
+  "description": "ເຄື່ອງໄລ່ບິນຫວຍ",
   "lang": "lo",
   "start_url": "./",
   "scope": "./",
