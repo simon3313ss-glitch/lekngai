@@ -4159,7 +4159,7 @@ const srvReady=(async()=>{if(!srvUrl)try{srvUrl=(await (await fetch('server.json
 async function api(p,o={}){await srvReady;if(!srvUrl)throw new Error('ເຊີບເວີປິດຢູ່ · ລອງໃໝ່ພາຍຫຼັງ');let r;const go=()=>fetch(srvUrl+p,{...o,headers:token?{Authorization:'Bearer '+token}:{}});
  // the Mac's address changes when its tunnel is renewed (ຜູ້ໃຊ້ 25/12: Pro stopped): read server.json again and try the new one
  try{r=await go()}catch(e){if(o.signal?.aborted)throw e;let u='';try{u=(await (await fetch('server.json?'+Date.now(),{cache:'no-store'})).json()).url||''}catch(x){}if(!u||u===srvUrl||new URLSearchParams(location.search).get('server'))throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ');srvUrl=u;try{r=await go()}catch(x){throw new Error('ເຊື່ອມເຊີບເວີບໍ່ໄດ້ · ກວດເນັດ')}}
- if(r.status===401&&token){signedOut();throw new Error('ກະລຸນາເຂົ້າລະບົບໃໝ່')}if(!r.ok)throw new Error(r.status===429?'ມີຄົນລໍເຊື່ອມຫຼາຍ · ລອງໃໝ່':'ເຊີບເວີຕອບບໍ່ໄດ້ ('+r.status+')');return r}
+ if(r.status===401&&token){const j=await r.clone().json().catch(()=>({}));signedOut();throw new Error(j.error==='elsewhere'?'ບັນຊີນີ້ເຂົ້າໃຊ້ຢູ່ເຄື່ອງອື່ນແລ້ວ · ໃຊ້ໄດ້ເທື່ອລະ 1 ເຄື່ອງ':'ກະລຸນາເຂົ້າລະບົບໃໝ່')}if(!r.ok)throw new Error(r.status===429?'ມີຄົນລໍເຊື່ອມຫຼາຍ · ລອງໃໝ່':'ເຊີບເວີຕອບບໍ່ໄດ້ ('+r.status+')');return r}
 function signedOut(){token='';localStorage.removeItem('lekngai-token');localStorage.removeItem('lekngai-plan');accountPhone='';waLinked=false;srvPlan='Free';clearTimeout(msgTimer);planOfPhone();saveApp();showWa();showSignup()}
 async function realLink(resume){$('login').hidden=false;$('loginStep1').hidden=false;$('waQr').innerHTML='';$('waCodeOut').hidden=true;$('waWait').textContent='ກຳລັງຂໍ QR…';clearTimeout(linkTimer);
  if(resume){linkId=resume;const c=sessionStorage.getItem('lekngai-code');if(c){$('waCodeText').textContent=c;$('waCodeOut').hidden=false}}else try{linkId=(await (await api('/api/link',{method:'POST'})).json()).id;sessionStorage.setItem('lekngai-link',linkId);sessionStorage.removeItem('lekngai-code')}catch(e){$('waWait').textContent=e.message;return}
@@ -4213,7 +4213,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token)return;if(pollCt
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs(true)});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261225.2007';$('appBuild').textContent=BUILD;
+const BUILD='20261225.2025';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
