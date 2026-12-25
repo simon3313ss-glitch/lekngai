@@ -513,10 +513,10 @@ body.isFree :is(#billPhotoBtn,#photoCalc)::after{content:'';display:inline-block
 /* zoom buttons beside ແກ້ / ເຕັມຈໍ (25/12) */
 .zoomBtn{font-size:22px;font-weight:700;line-height:1}.zoomBtn:disabled{opacity:.35}.zoomPct{min-width:52px;height:38px;border-radius:12px;font-size:13px;color:var(--muted)}
 #ledger{touch-action:pan-x pan-y}
-/* one back button everywhere (ຜູ້ໃຊ້ 25/12): chevron + word, a pill that is never cut at the edge */
-.backBtn{display:inline-flex;align-items:center;gap:4px;flex:none;height:40px;padding:0 14px 0 8px;border-radius:20px;border:1px solid #3a3a3a;background:#1a1a1a;color:var(--lime);font-weight:700;font-size:14px;white-space:nowrap}
-.backBtn .icon{width:20px;height:20px;stroke-width:2.4}.backBtn:active{background:#262626}
-.chatMeta{gap:10px}#backChat{margin:0}
+/* one back button everywhere (ຜູ້ໃຊ້ 25/12, made smaller): a small chevron pill, level with the name beside it */
+.backBtn{display:inline-flex;align-items:center;gap:2px;flex:none;height:32px;padding:0 12px 0 6px;border-radius:16px;border:0;background:#ffffff14;color:var(--lime);font-weight:700;font-size:13px;line-height:1;white-space:nowrap}
+.backBtn .icon{width:18px;height:18px;stroke-width:2.6}.backBtn:active{background:#ffffff26}
+.chatMeta{gap:10px}#backChat{margin:2px 0 0;padding-top:0}
 </style>
 </head>
 <body>
