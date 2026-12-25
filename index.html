@@ -3688,7 +3688,7 @@ $('filters').onclick=e=>{const n=e.target.closest('[data-filter]');if(!n)return;
 const chatExamples=[];
 const customers=[];try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&Array.isArray(s.customers))customers.push(...s.customers)}catch(e){}
 // customers come from the bills the user saves (a new user starts with none)
-function syncCustomers(){const el=$('ledgerCustomer'),v=el.value;el.innerHTML='<option value="all">ລວມທຸກແຊັດ</option>'+customers.map(c=>'<option>'+esc(c.name)+'</option>').join('');el.value=customers.some(c=>c.name===v)?v:'all';$('customerNames').innerHTML=customers.map(c=>'<option value="'+esc(c.name)+'">').join('')}
+function syncCustomers(){setTimeout(()=>window.waRetake?.());const el=$('ledgerCustomer'),v=el.value;el.innerHTML='<option value="all">ລວມທຸກແຊັດ</option>'+customers.map(c=>'<option>'+esc(c.name)+'</option>').join('');el.value=customers.some(c=>c.name===v)?v:'all';$('customerNames').innerHTML=customers.map(c=>'<option value="'+esc(c.name)+'">').join('')}
 const channelNames={wa:'WhatsApp',app:'ແຊັດໃນແອັບ'};
 const channelBadge=channel=>'<span class="channel '+(channelNames[channel]?channel:'wa')+'">'+(channelNames[channel]||'WhatsApp')+'</span>';
 let channelFilter='all',incomingNo=0;
@@ -3917,8 +3917,11 @@ $('waCodeForm').onsubmit=async e=>{e.preventDefault();const t=$('waPhone').value
 $('waCodeCopy').onclick=()=>navigator.clipboard?.writeText($('waCodeText').textContent.replace('-','')).then(()=>toast('ຄັດລອກລະຫັດແລ້ວ'),()=>toast('ຄັດລອກບໍ່ໄດ້ · ພິມເອົາ'));
 async function me(){const r=await (await api('/api/me')).json();srvPlan=r.plan;accountPhone='+'+r.phone;waLinked=r.linked;planOfPhone();showWa()}
 // a message from WhatsApp → its chat (a group and a private chat are two chats, by their full jid) and a bill when it reads as one
-function takeMsg(m){let c=customers.find(c=>c.jid===m.jid);
- if(!c){let n=(m.chat||'').trim()||(m.from?spacePhone('+'+m.from):'ລູກຄ້າ');const base=n;let i=2;while(customers.some(x=>x.name===n))n=base+' '+i++;c={name:n,channel:'wa',color:'',jid:m.jid,...(!m.group&&m.from&&{phone:'+'+m.from})};customers.push(c)}
+// only the chats the seller added in the app (ຜູ້ໃຊ້ 25/12): a number by its phone, a group by its name; others wait unseen until added
+const normPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('856'))return d;if(d.startsWith('0'))d=d.slice(1);return /^(20|30)/.test(d)?'856'+d:d},sameName=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase()&&!!String(a||'').trim();
+let waHeld=[];window.waRetake=()=>{const l=waHeld;waHeld=[];for(const m of l)takeMsg(m);if(waHeld.length<l.length){renderChatList();if(activeChat)renderChatMessages()}};
+function takeMsg(m){let c=customers.find(c=>c.jid===m.jid)||customers.find(c=>!c.jid&&(m.group?c.group&&sameName(c.name,m.chat):!c.group&&c.phone&&m.from&&normPh(c.phone)===m.from));
+ if(!c){waHeld.push(m);return}if(!c.jid)c.jid=m.jid;
  const id='wa-'+m.id;if(chatExamples.some(x=>x.id===id))return;
  const time=new Date(m.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),from=m.group?m.fromName||(m.from?spacePhone('+'+m.from):''):'';
  if(m.img){const x={id,name:c.name,kind:'file',text:m.text,time,from,file:null};chatExamples.push(x);api('/api/media/'+m.id).then(r=>r.blob()).then(b=>{x.file={name:'ຮູບ.jpg',type:'image/jpeg',size:b.size,url:URL.createObjectURL(b)};if(activeChat===c.name)renderChatMessages()}).catch(()=>{});return}
@@ -3927,6 +3930,7 @@ function takeMsg(m){let c=customers.find(c=>c.jid===m.jid);
  chatExamples.push({id,name:c.name,kind:r.totalBet>0?'bill':'text',draw:d.name,text:m.text,time,from})}
 async function pollMsgs(){clearTimeout(msgTimer);if(!token)return;if(!document.hidden)try{const {messages}=await (await api('/api/messages?since='+msgSeq)).json();if(messages.length){for(const m of messages)takeMsg(m);msgSeq=messages.at(-1).seq;syncCustomers();saveApp();renderChatList();if(activeChat)renderChatMessages()}}catch(e){}msgTimer=setTimeout(pollMsgs,4000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)pollMsgs()});
+{const gone=[];if(!localStorage.getItem('lekngai-wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem('lekngai-wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
 planOfPhone();if(token)me().then(pollMsgs,()=>pollMsgs());else{accountPhone='';waLinked=false;const l=sessionStorage.getItem('lekngai-link');if(l)realLink(l)}
 // the plan comes from the server's Pro list (never kept in this page)
 function planOfPhone(){plan=token&&srvPlan==='Pro'?'Pro':'ຟຣີ';showPlan()}
