@@ -542,7 +542,7 @@ html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjus
 input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-size:max(16px,1em)}
 
 /* iPhone Safari (ຜູ້ໃຊ້ 25/12): the sign-in box grew past the screen; a fixed column keeps it inside. On a phone the code comes first, the QR after */
-.loginScreen{grid-template-columns:minmax(0,420px);justify-content:center}.loginBox{width:100%!important;max-width:420px;min-width:0}.loginBox *{min-width:0;overflow-wrap:anywhere}
+.loginScreen{grid-template-columns:minmax(0,420px);justify-content:center}.loginBox{width:100%!important;max-width:420px;min-width:0}.loginBox *{min-width:0;overflow-wrap:break-word}
 @media (pointer:coarse){#loginStep1{display:flex;flex-direction:column}#loginStep1>*{order:5}#loginStep1>h2,#loginStep1>h2+p{order:0}#waCodeForm{order:1;margin-top:4px}#waWait{order:2}#waQr{order:3}#loginStep1>.waSteps{order:4}#waCancel{order:6}}
 .waHow{margin:0;padding-left:22px;display:grid;gap:7px;font-size:14px;line-height:1.6}.waHow li::marker{color:var(--lime);font-weight:800}
 </style>
