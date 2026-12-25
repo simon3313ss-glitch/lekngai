@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0d0d0d">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ເລກງ່າຍ · ຕົວຢ່າງແອັບ</title>
 <meta name="claude:search" content="ແອັບຕົວຢ່າງໄລ່ບິນຫວຍໃນໂທລະສັບ: ອ່ານບິນຈາກແຊັດ, ໄລ່ຍອດ, ຕັ້ງອັດຕາຈ່າຍ ແລະ ງວດ, ລົງຕາຕະລາງແບບ Excel. A dark phone app mock-up with a lime accent for working out lottery bills, with sample data.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -537,6 +537,9 @@ body.isFree :is(#billPhotoBtn,#photoCalc)::after{content:'';display:inline-block
 @font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F;src:url(https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.8/dist/TwemojiCountryFlags.woff2) format("woff2");font-display:swap}
 :root,body,button,input,select,textarea,option,.ledger,.ledger *{font-family:"Twemoji Country Flags","Inter","Noto Sans Lao",sans-serif}
 .ledger{font-variant-numeric:tabular-nums}
+/* no zoom except the table (ຜູ້ໃຊ້ 25/12): boxes are 16px so iPhone never zooms in on a tap, no pinch or double-tap zoom on the page; the table keeps its own zoom */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-size:max(16px,1em)}
 </style>
 </head>
 <body>
@@ -3527,6 +3530,8 @@ function xlFreeze(t){if(!t||!t.offsetWidth)return;let top=0;for(const r of t.tHe
  const first=[...t.rows].find(r=>r.parentElement.tagName!=='THEAD'),w0=first?.cells[0]?.offsetWidth||0;
  for(const c of t.querySelectorAll('[data-col="0"],[data-col="1"]')){c.style.left=(c.dataset.col==='0'?0:w0)+'px';c.classList.add('fzLeft')}
  t.rows[0]&&[...t.rows[0].cells].slice(0,2).forEach((c,i)=>{c.style.left=(i?w0:0)+'px';c.classList.add('fzLeft')})}
+// iPhone Safari pinches the page in spite of the viewport: stop it everywhere but in the table
+for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>{if(!e.target.closest?.('#ledger'))e.preventDefault()},{passive:false});
 // zoom the table (ຜູ້ໃຊ້ 25/12): − / + buttons, two-finger pinch, trackpad pinch (ctrl + wheel); kept on this phone
 let zoomZ=+localStorage.getItem('lekngai-zoom')||1;
 function tableZoom(z){if(z!=null){zoomZ=Math.min(2,Math.max(.5,Math.round(z*100)/100));localStorage.setItem('lekngai-zoom',zoomZ)}const t=$('ledger').querySelector('table');if(t)t.style.zoom=zoomZ;$('zoomPct').textContent=Math.round(zoomZ*100)+'%';$('zoomOut').disabled=zoomZ<=.5;$('zoomIn').disabled=zoomZ>=2}
