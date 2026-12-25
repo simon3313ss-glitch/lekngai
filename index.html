@@ -533,6 +533,10 @@ body.isFree :is(#billPhotoBtn,#photoCalc)::after{content:'';display:inline-block
 .signVia label:has(input:checked){border-color:var(--lime);background:#f5c51814;color:var(--lime)}
 .signVia label:has(input:focus-visible){outline:3px solid var(--lime);outline-offset:2px}
 .loginBox .primary{height:54px;margin-top:2px}.loginFoot{margin:-4px 0 0;text-align:center;font-size:12px;color:var(--muted);line-height:1.6}
+/* one look in every browser (ຜູ້ໃຊ້ 25/12): Inter for Latin and digits, Noto Sans Lao for Lao (both from Google Fonts, kept offline by sw.js), Twemoji flags so 🇱🇦 is a flag on Windows too; nothing falls back to the phone's own fonts */
+@font-face{font-family:"Twemoji Country Flags";unicode-range:U+1F1E6-1F1FF,U+1F3F4,U+E0062-E007F;src:url(https://cdn.jsdelivr.net/npm/country-flag-emoji-polyfill@0.1.8/dist/TwemojiCountryFlags.woff2) format("woff2");font-display:swap}
+:root,body,button,input,select,textarea,option,.ledger,.ledger *{font-family:"Twemoji Country Flags","Inter","Noto Sans Lao",sans-serif}
+.ledger{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -3625,7 +3629,8 @@ $('originalBill').onclick=e=>{const ed=e.target.closest('[data-edit-bill]'),del=
 $('homeLedger').addEventListener('click',()=>{requestAnimationFrame(()=>$('ledgerSection').scrollIntoView({behavior:'smooth'}))});
 function renderDraws(){$('drawHome').innerHTML=draws.map(d=>'<div class="drawrow"><div class="flag">'+flagIcon(d.flag)+'</div><div class="rowinfo"><strong>ຫວຍ'+d.name+'</strong><small>'+d.time+'</small></div><span class="pill '+(!d.result?'wait':'')+'"><span class="dot"></span>'+(!d.result?'ລໍຜົນ':'ອອກແລ້ວ')+'</span></div>').join('');$('resultList').innerHTML=draws.map(d=>'<button class="resultdraw" data-draw="'+d.name+'"><div class="row"><div class="flag">'+flagIcon(d.flag)+'</div><div class="rowinfo"><strong>ຫວຍ'+d.name+'</strong><small>'+d.time+'</small></div><span class="pill '+(!d.result?'wait':'')+'">'+(!d.result?'ລໍຜົນ':'ອອກແລ້ວ')+'</span></div><div class="num">'+(d.result||'— — —')+'</div></button>').join('')}
 // ວາງບິນ: the bill copied from a chat goes into the box (the phone may ask to allow it); ລົບບິນ empties the box
-async function pasteBill(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(!t.trim())return toast('ອ່ານບ່ອນກ໋ອບບໍ່ໄດ້ · ກົດຄ້າງໃນຊ່ອງບິນ ແລ້ວເລືອກ ວາງ');const b=$('billText');b.value=b.value.trim()?b.value.replace(/\s*$/,'\n')+t.trim():t.trim();b.dispatchEvent(new Event('input',{bubbles:true}));fitBill();toast('ວາງບິນແລ້ວ')}
+// one tap: the copied bill takes the box's place (a new bill, not added under the old one) and its total shows at once (ຜູ້ໃຊ້ 25/12)
+async function pasteBill(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const b=$('billText');if(!t.trim()){b.focus();return toast('ໂທລະສັບບໍ່ໃຫ້ອ່ານບ່ອນກ໋ອບ · ກົດຄ້າງໃນຊ່ອງບິນ ແລ້ວເລືອກ ວາງ')}b.value=t.trim();b.dispatchEvent(new Event('input',{bubbles:true}));fitBill();toast('ວາງບິນແລ້ວ')}
 function clearBill(){const b=$('billText');if(!b.value.trim())return;b.value='';b.dispatchEvent(new Event('input',{bubbles:true}));fitBill();$('billError').textContent='';b.focus();toast('ລົບບິນໃນຊ່ອງແລ້ວ')}
 function fitBill(){const t=$('billText');t.style.height='auto';t.style.height=Math.max(96,t.scrollHeight+2)+'px'}
 function resetCalc(){fitBill();computed=null;$('saveBill').disabled=true;$('saveBill').style.opacity='.45';liveTotal();$('billError').textContent=''}
