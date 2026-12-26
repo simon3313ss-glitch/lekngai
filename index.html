@@ -558,7 +558,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 :root{--red:#ff3b30}.unreadHead,.unreadWhy,.uLine small,.error,.chatAct.del,.secondary.danger,#signOut,#clearBillsBtn,.ledger .cellDelWrap .cellDel{color:#ff3b30}.uLine.bad{border-left-color:#ff3b30;background:rgba(255,59,48,.15)}.uLine.bad span{color:#ff3b30;font-weight:700}
 .secondary.danger,#clearBillsBtn,.ledger .cellDelWrap .cellDel,[data-unread-del],.chatAct.del{border:0!important}#custDlgOk.danger{background:#ff3b30}#billClear,#billClear .icon,[data-del-bill]{color:#ff3b30!important}#billClear,[data-del-bill]{border:0!important}.drawDel{color:#ff3b30!important;border:0!important;box-shadow:none!important}.drawDel:active{background:#ff3b3026}.drawSet .drawDel.sure{background:#ff3b30!important;color:#fff!important}</style>
 <style>/* chat header (user 25/12): round back, the customer's letter, name + channel, phone, then small chips */
-.chatMeta{display:grid!important;grid-template-columns:40px 46px minmax(0,1fr);align-items:center!important;gap:10px!important;width:100%}
+.chatMeta{display:grid!important;grid-template-columns:46px minmax(0,1fr);align-items:center!important;gap:10px!important;width:100%}
 .chatMeta #backChat{width:40px;height:40px;padding:0;margin:0!important;justify-content:center;border-radius:50%}.chatMeta #backChat .icon{width:22px;height:22px}
 .chatAvatar{width:46px;height:46px;border-radius:50%;background:var(--lime);color:var(--onlime,#1a1a1a);display:grid;place-items:center;font-weight:800;font-size:20px}
 .chatMeta>div:has(#chatName){min-width:0;column-gap:8px!important;row-gap:2px!important}.chatMeta #chatName{font-size:19px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
@@ -577,7 +577,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
 #billMirror{position:absolute;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;color:var(--ink);border-style:solid;border-color:transparent;margin:0;background:none}#billMirror .bad{color:#ff3b30;background:rgba(255,59,48,.2);border-radius:4px}#billText.marked{color:transparent;caret-color:var(--ink)}</style>
 <style>/* chat (user 25/12): a short header, the type box stays at the bottom over the menu, done bills green, unread red */
 .chatBar{padding:6px 0 8px!important;gap:6px!important}
-.chatMeta{grid-template-columns:34px 36px minmax(0,1fr)!important;gap:8px!important}
+.chatMeta{grid-template-columns:40px minmax(0,1fr)!important;gap:8px!important}
 .chatMeta #backChat{width:34px;height:34px}.chatMeta #backChat .icon{width:20px;height:20px}
 .chatAvatar{width:36px;height:36px;font-size:16px}
 .chatMeta #chatName{font-size:17px;line-height:1.25}
@@ -599,7 +599,7 @@ input:not([type=radio]):not([type=checkbox]):not(.cellIn),select,textarea{font-s
  #chatDetail.card{margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
  #chatDetail .chatBar{margin:0!important;padding:8px 12px!important;background:#171717!important;border-bottom:1px solid #ffffff12;flex-wrap:nowrap!important}
  body.chatStuck .chatBar::before,#chatDetail .chatBar::before{left:0!important;right:0!important;background:#171717!important}
- #chatDetail .chatMeta{display:grid!important;grid-template-columns:auto auto minmax(0,1fr);align-items:center;column-gap:10px;width:100%;min-width:0}
+ #chatDetail .chatMeta{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;width:100%;min-width:0}
  #chatDetail .chatMeta>div{min-width:0}
  #chatDetail .backBtn{width:34px;height:34px;padding:0!important;justify-content:center;border-radius:50%}
  #chatDetail .chatAvatar{width:40px!important;height:40px!important;font-size:16px}
@@ -635,7 +635,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 :root{font-family:var(--ui-font);line-height:1.55;--muted:#c4c4c4}
 #billClear,#billClear .icon{color:#ff7169!important}
-#chatDetail .chatMeta{grid-template-columns:auto minmax(0,1fr)}
 #chatMessages .chatbubble,#chatMessages .chatBill{
  font-size:14px;line-height:1.45;border-radius:12px;
 }
@@ -4366,7 +4365,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261226.1830';$('appBuild').textContent=BUILD;
+const BUILD='20261226.1835';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem(SAVE_KEY+':wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem(SAVE_KEY+':wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
