@@ -638,16 +638,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #chatMessages .chatbubble,#chatMessages .chatBill{
  font-size:14px;line-height:1.45;border-radius:12px;
 }
-#chatMessages .chatbubble{padding:4px 8px;min-width:0;margin-block:3px}
+#chatMessages .chatbubble{padding:4px 8px;min-width:0;margin-block:2px;line-height:1.4}
+#chatMessages .chatbubble>div:has(+.msgTime){display:inline}
+#chatMessages .chatbubble .msgTime{float:none;display:inline-block;vertical-align:baseline;white-space:nowrap}
+#chatMessages .chatbubble audio{width:224px;height:36px;margin-top:2px}
+#chatMessages .chatbubble:has(audio) .msgTime{display:block;margin-top:0}
+#chatMessages .chatBill:has(img[data-open-img]){max-width:min(78%,264px)!important}
+#chatMessages .chatBill img[data-open-img]{max-height:240px;object-fit:contain;margin-top:4px}
+#chatMessages .chatBill>small{margin-top:2px;font-size:11px;line-height:1.3}
 #chatMessages .chatBill{
- min-width:min(184px,86%)!important;
- padding:6px 10px!important;margin-block:6px!important;
+ min-width:min(164px,86%)!important;
+ padding:5px 8px!important;margin-block:4px!important;
 }
 #chatMessages .chatBill .chatText{font-size:15px;line-height:1.45;margin-block:4px}
 #chatMessages .chatBill .statusLine{gap:6px;margin-bottom:2px;flex-wrap:wrap}
 #chatMessages .chatBill .status,#chatMessages .chatBill .drawPill{font-size:12px}
 #chatMessages .chatBill .primary{font-size:14px;padding:4px 10px;min-height:44px;margin-top:2px}
-#chatMessages .chatbubble .msgTime{color:#c4c4c4;margin:4px 0 0 8px}
+#chatMessages .chatbubble .msgTime{color:#c4c4c4;margin:0 0 0 6px;font-size:11px;line-height:1.3}
 .uiSrOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 h1,h2,h3{line-height:1.5;letter-spacing:normal}
 .amount,.price,.stat strong,.ledger td{font-variant-numeric:tabular-nums}
@@ -4365,7 +4372,7 @@ async function pollMsgs(fresh){clearTimeout(msgTimer);if(!token||srvPlan!=='Pro'
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)me().then(()=>pollMsgs(true)).catch(()=>{})});
 // an app on the home screen keeps its old page until it is closed: on open and on each return it asks for the newest page and reloads
 // once into a newer version (once per version, so a slow server copy cannot loop); BUILD is set at each publish
-const BUILD='20261226.1835';$('appBuild').textContent=BUILD;
+const BUILD='20261226.1840';$('appBuild').textContent=BUILD;
 async function checkNew(){try{const t=await (await fetch('./index.html?b='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD&&m[1]!=='dev'&&sessionStorage.getItem('lekngai-build-try')!==m[1]){sessionStorage.setItem('lekngai-build-try',m[1]);saveApp();location.reload()}}catch{}}
 setTimeout(checkNew,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNew()});
 {const gone=[];if(!localStorage.getItem(SAVE_KEY+':wa-own')){for(let i=customers.length-1;i>=0;i--){const c=customers[i];if(c.jid&&!bills.some(b=>b.name===c.name)){gone.push(c.name);customers.splice(i,1)}}if(gone.includes(freeChat))freeChat=null;localStorage.setItem(SAVE_KEY+':wa-own','1');if(gone.length){syncCustomers();saveApp()}}}// chats the app made by itself before 25/12 are taken away once
